@@ -1,0 +1,286 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Rapports - CleanManager{% endblock %}
+
+{% block page_title %}
+Rapports et Statistiques
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Période de rapport -->
+        <div class="col-md-12">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-calendar-alt me-2"></i>
+                        Période du Rapport
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label for="date_debut" class="form-label">Date de début</label>
+                            <input type="date" id="date_debut" class="form-control" value="{{ today|date:'Y-m-01' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="date_fin" class="form-label">Date de fin</label>
+                            <input type="date" id="date_fin" class="form-control" value="{{ today|date:'Y-m-d' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="type_rapport" class="form-label">Type de rapport</label>
+                            <select id="type_rapport" class="form-select">
+                                <option value="global">Rapport Global</option>
+                                <option value="caisse">Rapport Caisse</option>
+                                <option value="services">Rapport Services</option>
+                                <option value="clients">Rapport Clients</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <button class="btn btn-primary" onclick="genererRapport()">
+                                <i class="fas fa-search me-2"></i>
+                                Générer le rapport
+                            </button>
+                            <a href="{% url 'rapports:export_csv' %}" class="btn btn-success ms-2">
+                                <i class="fas fa-download me-2"></i>
+                                Exporter CSV
+                            </a>
+                            <button class="btn btn-info ms-2" onclick="exporterPDF()">
+                                <i class="fas fa-file-pdf me-2"></i>
+                                Exporter PDF
+                            </button>
+                            <button class="btn btn-warning ms-2" onclick="exporterExcel()">
+                                <i class="fas fa-file-excel me-2"></i>
+                                Exporter Excel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Statistiques principales -->
+        <div class="col-md-12">
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="mb-0">Chiffre d'affaires</h6>
+                                    <h4 class="mb-0">0 MRU</h4>
+                                    <small>Période sélectionnée</small>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-chart-line fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="mb-0">Nombre de commandes</h6>
+                                    <h4 class="mb-0">0</h4>
+                                    <small>Total services</small>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-shopping-cart fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="mb-0">Panier moyen</h6>
+                                    <h4 class="mb-0">0 MRU</h4>
+                                    <small>Par commande</small>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-calculator fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-danger text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="mb-0">Dépenses</h6>
+                                    <h4 class="mb-0">0 MRU</h4>
+                                    <small>Opérationnelles</small>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-money-bill-wave fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Top Services -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-trophy me-2"></i>
+                        Top Services
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Lavage Standard</span>
+                            <span class="badge bg-success rounded-pill">0</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Lavage Premium</span>
+                            <span class="badge bg-success rounded-pill">0</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Shampoing Sièges</span>
+                            <span class="badge bg-success rounded-pill">0</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Traitement Cuir</span>
+                            <span class="badge bg-success rounded-pill">0</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Polissage</span>
+                            <span class="badge bg-success rounded-pill">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Clients -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-users me-2"></i>
+                        Top Clients
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Ahmed Mohamed</span>
+                            <span class="badge bg-info rounded-pill">0 MRU</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Fatima Mint</span>
+                            <span class="badge bg-info rounded-pill">0 MRU</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Mohamed Salem</span>
+                            <span class="badge bg-info rounded-pill">0 MRU</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Aichata Mint</span>
+                            <span class="badge bg-info rounded-pill">0 MRU</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>Baba Ould</span>
+                            <span class="badge bg-info rounded-pill">0 MRU</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function genererRapport() {
+    const dateDebut = document.getElementById('date_debut').value;
+    const dateFin = document.getElementById('date_fin').value;
+    const typeRapport = document.getElementById('type_rapport').value;
+    
+    if (!dateDebut || !dateFin) {
+        alert('Veuillez sélectionner une période valide');
+        return;
+    }
+    
+    // Rediriger vers le bon rapport selon le type
+    let url = '';
+    switch(typeRapport) {
+        case 'global':
+            url = `{% url 'rapports:index' %}?debut=${dateDebut}&fin=${dateFin}&generate=true`;
+            break;
+        case 'caisse':
+            url = `{% url 'rapports:caisse' %}?debut=${dateDebut}&fin=${dateFin}`;
+            break;
+        case 'services':
+            url = `{% url 'rapports:ventes' %}?debut=${dateDebut}&fin=${dateFin}`;
+            break;
+        case 'clients':
+            url = `{% url 'rapports:clients' %}?debut=${dateDebut}&fin=${dateFin}`;
+            break;
+        default:
+            url = `{% url 'rapports:index' %}?debut=${dateDebut}&fin=${dateFin}`;
+    }
+    
+    window.location.href = url;
+}
+
+function exporterPDF() {
+    const dateDebut = document.getElementById('date_debut').value;
+    const dateFin = document.getElementById('date_fin').value;
+    const typeRapport = document.getElementById('type_rapport').value;
+    
+    if (!dateDebut || !dateFin) {
+        alert('Veuillez sélectionner une période valide');
+        return;
+    }
+    
+    // Simulation d'export PDF (à implémenter avec une vraie bibliothèque PDF)
+    const url = `{% url 'rapports:export_csv' %}?format=pdf&debut=${dateDebut}&fin=${dateFin}&type=${typeRapport}`;
+    window.open(url, '_blank');
+}
+
+function exporterExcel() {
+    const dateDebut = document.getElementById('date_debut').value;
+    const dateFin = document.getElementById('date_fin').value;
+    const typeRapport = document.getElementById('type_rapport').value;
+    
+    if (!dateDebut || !dateFin) {
+        alert('Veuillez sélectionner une période valide');
+        return;
+    }
+    
+    // Simulation d'export Excel (à implémenter avec une vraie bibliothèque Excel)
+    const url = `{% url 'rapports:export_csv' %}?format=excel&debut=${dateDebut}&fin=${dateFin}&type=${typeRapport}`;
+    window.open(url, '_blank');
+}
+
+// Mettre à jour les statistiques quand la page charge
+document.addEventListener('DOMContentLoaded', function() {
+    // Mettre la date du jour par défaut
+    const today = new Date();
+    const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+    
+    document.getElementById('date_debut').value = firstDay.toISOString().split('T')[0];
+    document.getElementById('date_fin').value = today.toISOString().split('T')[0];
+});
+</script>
+{% endblock %}

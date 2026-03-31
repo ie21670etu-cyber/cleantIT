@@ -1,0 +1,26 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Clients - CleanManager{% endblock %}
+
+{% block page_title %}
+Gestion des Clients
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Liste des Clients</h5>
+                </div>
+                <div class="card-body">
+                    <p>Template de test - Si vous voyez ceci, le template fonctionne!</p>
+                    <p>Clients trouvés: {{ clients|length }}</p>
+                    <a href="#" class="btn btn-primary">Ajouter un client</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

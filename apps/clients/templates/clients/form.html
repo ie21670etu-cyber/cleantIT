@@ -1,0 +1,126 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Nouveau Client - CleanManager{% endblock %}
+
+{% block page_title %}
+Nouveau Client
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user-plus me-2"></i>
+                        Ajouter un Client
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="id_nom" class="form-label">Nom complet *</label>
+                                <input type="text" name="nom" id="id_nom" class="form-control" placeholder="Nom du client" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_telephone" class="form-label">Téléphone *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">+222</span>
+                                    <input type="tel" name="telephone" id="id_telephone" class="form-control" placeholder="XX XXX XXX" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="id_email" class="form-label">Email</label>
+                                <input type="email" name="email" id="id_email" class="form-control" placeholder="email@exemple.com">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_whatsapp" class="form-label">WhatsApp</label>
+                                <div class="form-check">
+                                    <input type="checkbox" name="whatsapp" id="id_whatsapp" class="form-check-input">
+                                    <label class="form-check-label" for="id_whatsapp">
+                                        Client utilise WhatsApp
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label for="id_adresse" class="form-label">Adresse</label>
+                                <textarea name="adresse" id="id_adresse" class="form-control" rows="3" placeholder="Adresse complète"></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="id_fidelity" class="form-label">Niveau de fidélité</label>
+                                <select name="fidelity" id="id_fidelity" class="form-select">
+                                    <option value="bronze">Bronze</option>
+                                    <option value="silver">Silver</option>
+                                    <option value="gold">Gold</option>
+                                    <option value="platinum">Platinum</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_notes" class="form-label">Notes</label>
+                                <textarea name="notes" id="id_notes" class="form-control" rows="3" placeholder="Notes supplémentaires..."></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{% url 'clients:list' %}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-arrow-left me-2"></i>
+                                        Retour à la liste
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-2"></i>
+                                        Enregistrer le client
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Aide
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <h6>Champs obligatoires</h6>
+                    <ul class="small">
+                        <li>Nom complet</li>
+                        <li>Téléphone</li>
+                    </ul>
+                    
+                    <h6 class="mt-3">Format du téléphone</h6>
+                    <p class="small">XX XXX XXX (ex: 22 123 456)</p>
+                    
+                    <h6 class="mt-3">Niveaux de fidélité</h6>
+                    <ul class="small">
+                        <li><strong>Bronze:</strong> Nouveau client</li>
+                        <li><strong>Silver:</strong> 5-10 commandes</li>
+                        <li><strong>Gold:</strong> 11-20 commandes</li>
+                        <li><strong>Platinum:</strong> 20+ commandes</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

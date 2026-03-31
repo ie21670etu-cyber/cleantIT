@@ -1,0 +1,367 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Utilisateurs - CleanManager{% endblock %}
+
+{% block page_title %}
+<div class="d-flex justify-content-between align-items-center">
+    <div>
+        <h4 class="mb-0">
+            <i class="fas fa-users me-2 text-primary"></i>
+            Utilisateurs
+        </h4>
+        <small class="text-muted">Gestion des comptes utilisateurs</small>
+    </div>
+    <div class="btn-group">
+        <a href="{% url 'core:user_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>
+            Nouvel utilisateur
+        </a>
+        <button class="btn btn-outline-secondary" onclick="exportUsers()">
+            <i class="fas fa-download me-2"></i>
+            Exporter
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Statistiques -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-gradient-primary text-white border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-light">Total</h6>
+                    <h3 class="mb-0">{{ user_stats.total }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-gradient-success text-white border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-light">Actifs</h6>
+                    <h3 class="mb-0">{{ user_stats.active }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-gradient-warning text-white border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-light">Inactifs</h6>
+                    <h3 class="mb-0">{{ user_stats.inactive }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-gradient-info text-white border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-light">Sessions</h6>
+                    <h3 class="mb-0">{{ user_stats.by_role|length }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Recherche</label>
+                    <input type="text" name="search" class="form-control" 
+                           placeholder="Nom, email, téléphone..." 
+                           value="{{ request.GET.search }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Rôle</label>
+                    <select name="role" class="form-select">
+                        <option value="">Tous</option>
+                        {% for role_code, role_name in roles %}
+                        <option value="{{ role_code }}" {% if request.GET.role == role_code %}selected{% endif %}>
+                            {{ role_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Statut</label>
+                    <select name="status" class="form-select">
+                        <option value="">Tous</option>
+                        <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Actifs</option>
+                        <option value="inactive" {% if request.GET.status == 'inactive' %}selected{% endif %}>Inactifs</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-1"></i>
+                            Rechercher
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">&nbsp;</label>
+                    <div>
+                        <a href="?" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-1"></i>
+                            Effacer
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Liste des utilisateurs -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            {% if users %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>
+                                <i class="fas fa-user me-1"></i>
+                                Utilisateur
+                            </th>
+                            <th>
+                                <i class="fas fa-shield-alt me-1"></i>
+                                Rôle
+                            </th>
+                            <th>
+                                <i class="fas fa-building me-1"></i>
+                                Département
+                            </th>
+                            <th>
+                                <i class="fas fa-phone me-1"></i>
+                                Contact
+                            </th>
+                            <th>
+                                <i class="fas fa-calendar me-1"></i>
+                                Création
+                            </th>
+                            <th>
+                                <i class="fas fa-circle me-1"></i>
+                                Statut
+                            </th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr class="hover-lift">
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-sm bg-primary bg-opacity-10 rounded-circle p-2 me-3">
+                                        <i class="fas fa-user text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0 fw-bold">{{ user.get_full_name|default:user.username }}</h6>
+                                        <small class="text-muted">{{ user.email }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if user.userprofile.role == 'super_admin' %}
+                                <span class="badge bg-danger bg-gradient">
+                                    <i class="fas fa-crown me-1"></i>
+                                    {{ user.userprofile.get_role_display }}
+                                </span>
+                                {% elif user.userprofile.role == 'admin' %}
+                                <span class="badge bg-primary bg-gradient">
+                                    <i class="fas fa-user-shield me-1"></i>
+                                    {{ user.userprofile.get_role_display }}
+                                </span>
+                                {% elif user.userprofile.role == 'manager' %}
+                                <span class="badge bg-success bg-gradient">
+                                    <i class="fas fa-users me-1"></i>
+                                    {{ user.userprofile.get_role_display }}
+                                </span>
+                                {% else %}
+                                <span class="badge bg-secondary bg-gradient">
+                                    <i class="fas fa-user me-1"></i>
+                                    {{ user.userprofile.get_role_display }}
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if user.userprofile.department %}
+                                <span class="badge bg-light text-dark">
+                                    {{ user.userprofile.get_department_display }}
+                                </span>
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if user.userprofile.telephone %}
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-phone text-muted me-2 small"></i>
+                                    {{ user.userprofile.telephone }}
+                                </div>
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small class="text-muted">
+                                    {{ user.date_joined|date:"d/m/Y" }}
+                                </small>
+                            </td>
+                            <td>
+                                {% if user.is_active and user.userprofile.actif %}
+                                <span class="badge bg-success bg-gradient">
+                                    <i class="fas fa-check me-1"></i>
+                                    Actif
+                                </span>
+                                {% else %}
+                                <span class="badge bg-danger bg-gradient">
+                                    <i class="fas fa-times me-1"></i>
+                                    Inactif
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'core:user_detail' user.pk %}" 
+                                       class="btn btn-outline-primary" title="Voir">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{% url 'core:user_update' user.pk %}" 
+                                       class="btn btn-outline-secondary" title="Modifier">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    {% if user != request.user %}
+                                    <button class="btn btn-outline-danger" 
+                                            onclick="toggleUserStatus({{ user.pk }}, '{% if user.is_active %}Désactiver{% else %}Activer{% endif %}')"
+                                            title="{% if user.is_active %}Désactiver{% else %}Activer{% endif %}">
+                                        <i class="fas fa-{% if user.is_active %}ban{% else %}check{% endif %}"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if is_paginated %}
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+                    
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-users text-muted mb-3" style="font-size: 3rem;"></i>
+                <h5 class="text-muted">Aucun utilisateur trouvé</h5>
+                <p class="text-muted">
+                    {% if request.GET.search or request.GET.role or request.GET.status %}
+                    Essayez de modifier vos critères de recherche.
+                    {% else %}
+                    Commencez par créer votre premier utilisateur.
+                    {% endif %}
+                </p>
+                <a href="{% url 'core:user_create' %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>
+                    Créer un utilisateur
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.hover-lift {
+    transition: transform 0.2s ease-in-out;
+}
+.hover-lift:hover {
+    transform: translateY(-2px);
+}
+.avatar-sm {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+</style>
+
+<script>
+function toggleUserStatus(userId, action) {
+    if (confirm('Êtes-vous sûr de vouloir ' + action + ' cet utilisateur ?')) {
+        fetch('/core/api/users/' + userId + '/toggle-status/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Erreur: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Une erreur est survenue.');
+        });
+    }
+}
+
+function exportUsers() {
+    window.location.href = '/core/users/export/';
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}

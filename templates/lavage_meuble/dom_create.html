@@ -1,0 +1,473 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Nouvelle Commande Domicile - CleanManager{% endblock %}
+
+{% block page_title %}
+<div class="d-flex justify-content-between align-items-center">
+    <div>
+        <h4 class="mb-0">
+            <i class="fas fa-plus-circle me-2 text-primary"></i>
+            Nouvelle Commande Domicile
+        </h4>
+        <small class="text-muted">Créer une nouvelle commande de lavage à domicile</small>
+    </div>
+    <a href="{% url 'lavage_meuble:dom_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>
+        Retour à la liste
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Formulaire principal -->
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-home me-2"></i>
+                        Informations de la Commande
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <!-- Client -->
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <h6 class="mb-3 fw-bold">
+                                    <i class="fas fa-user-circle me-2 text-success"></i>
+                                    Informations Client
+                                </h6>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="nom" class="form-label fw-bold">
+                                    <i class="fas fa-user me-1"></i>Nom du client *
+                                </label>
+                                <input type="text" name="nom" id="nom" class="form-control form-control-lg" 
+                                       placeholder="Nom complet du client" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="telephone" class="form-label fw-bold">
+                                    <i class="fas fa-phone me-1"></i>Téléphone *
+                                </label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text">+222</span>
+                                    <input type="tel" name="telephone" id="telephone" class="form-control" 
+                                           placeholder="XX XXX XXX" pattern="[0-9]{2} [0-9]{3} [0-9]{3}" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Adresse -->
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <h6 class="mb-3 fw-bold">
+                                    <i class="fas fa-map-marker-alt me-2 text-danger"></i>
+                                    Adresse du Service
+                                </h6>
+                            </div>
+                            <div class="col-md-12">
+                                <label for="adresse" class="form-label fw-bold">
+                                    <i class="fas fa-home me-1"></i>Adresse complète *
+                                </label>
+                                <textarea name="adresse" id="adresse" class="form-control form-control-lg" 
+                                          rows="2" placeholder="Adresse complète du domicile..." required></textarea>
+                            </div>
+                        </div>
+                        
+                        <!-- Articles Section -->
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <h6 class="mb-3 fw-bold">
+                                    <i class="fas fa-couch me-2 text-warning"></i>
+                                    Articles à Nettoyer
+                                </h6>
+                            </div>
+                            <div id="articles-container">
+                                <!-- Article 1 (obligatoire) -->
+                                <div class="article-item border rounded p-3 mb-3 bg-light">
+                                    <div class="row">
+                                        <div class="col-md-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-couch me-1"></i>Type de meuble *
+                                            </label>
+                                            <select name="type_meuble_0" class="form-select form-select-lg" required>
+                                                <option value="">Choisir...</option>
+                                                {% for type in types_meuble %}
+                                                <option value="{{ type.id }}">{{ type.nom }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-tools me-1"></i>Prestation *
+                                            </label>
+                                            <select name="prestation_0" class="form-select form-select-lg" required>
+                                                <option value="">Choisir...</option>
+                                                {% for prestation in prestations_meuble %}
+                                                <option value="{{ prestation.id }}">{{ prestation.nom }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-ruler-horizontal me-1"></i>Longueur (m) *
+                                            </label>
+                                            <input type="number" name="longueur_0" class="form-control form-control-lg" 
+                                                   step="0.01" min="0.1" placeholder="2.5" required>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-ruler-vertical me-1"></i>Largeur (m) *
+                                            </label>
+                                            <input type="number" name="largeur_0" class="form-control form-control-lg" 
+                                                   step="0.01" min="0.1" placeholder="1.8" required>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-calculator me-1"></i>Surface
+                                            </label>
+                                            <input type="text" class="form-control form-control-lg" 
+                                                   id="surface_0" readonly placeholder="0.00 m²">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Bouton pour ajouter un article -->
+                            <div class="text-center mt-3">
+                                <button type="button" class="btn btn-outline-primary btn-lg" onclick="ajouterArticle()">
+                                    <i class="fas fa-plus-circle me-2"></i>
+                                    Ajouter un article
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Date et Paiement -->
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <h6 class="mb-3 fw-bold">
+                                    <i class="fas fa-calendar-alt me-2 text-info"></i>
+                                    Date et Paiement
+                                </h6>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="date_heure" class="form-label fw-bold">
+                                    <i class="fas fa-clock me-1"></i>Date et heure *
+                                </label>
+                                <input type="datetime-local" name="date_heure" id="date_heure" 
+                                       class="form-control form-control-lg" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="mode_paiement" class="form-label fw-bold">
+                                    <i class="fas fa-money-bill me-1"></i>Mode de paiement *
+                                </label>
+                                <select name="mode_paiement" id="mode_paiement" class="form-select form-select-lg" required>
+                                    <option value="especes">
+                                        <i class="fas fa-money-bill-wave me-1"></i>Espèces
+                                    </option>
+                                    <option value="bankily">
+                                        <i class="fas fa-mobile-alt me-1"></i>Bankily
+                                    </option>
+                                    <option value="masrivi">
+                                        <i class="fas fa-mobile-alt me-1"></i>Masrivi
+                                    </option>
+                                    <option value="credit">
+                                        <i class="fas fa-credit-card me-1"></i>Crédit
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Total estimé -->
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <div class="alert alert-info border-0">
+                                    <h6 class="mb-2 fw-bold">
+                                        <i class="fas fa-calculator me-2"></i>
+                                        Total estimé
+                                    </h6>
+                                    <div class="row align-items-center">
+                                        <div class="col-md-8">
+                                            <div class="d-flex justify-content-between">
+                                                <span>Nombre d'articles :</span>
+                                                <span id="total-articles" class="fw-bold">1</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between">
+                                                <span>Surface totale :</span>
+                                                <span id="total-surface" class="fw-bold">0.00 m²</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 text-end">
+                                            <h4 class="mb-0 text-primary" id="total-estime">0 MRU</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Notes -->
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <label for="notes" class="form-label fw-bold">
+                                    <i class="fas fa-sticky-note me-2"></i>Notes (optionnel)
+                                </label>
+                                <textarea name="notes" id="notes" class="form-control form-control-lg" 
+                                          rows="3" placeholder="Notes supplémentaires sur la commande..."></textarea>
+                            </div>
+                        </div>
+                        
+                        <!-- Actions -->
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{% url 'lavage_meuble:dom_list' %}" class="btn btn-outline-secondary btn-lg">
+                                        <i class="fas fa-times me-2"></i>
+                                        Annuler
+                                    </a>
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="fas fa-save me-2"></i>
+                                        Créer la commande
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Champ caché pour le nombre d'articles -->
+                        <input type="hidden" name="articles_count" id="articles_count" value="1">
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-md-4">
+            <!-- Aide -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-question-circle me-2"></i>
+                        Aide
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-primary">
+                            <i class="fas fa-ruler me-2"></i>
+                            Mesures des articles
+                        </h6>
+                        <ul class="small">
+                            <li class="mb-2">
+                                <strong>Longueur/Largeur :</strong> 
+                                <span class="badge bg-light text-dark">En mètres</span>
+                            </li>
+                            <li class="mb-0">
+                                <strong>Prix :</strong> 
+                                <span class="badge bg-light text-dark">Calculé automatiquement</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="mb-0">
+                        <h6 class="fw-bold text-primary">
+                            <i class="fas fa-couch me-2"></i>
+                            Types de meubles
+                        </h6>
+                        <ul class="small">
+                            <li class="mb-2">
+                                <i class="fas fa-chair text-info me-2"></i>
+                                <strong>Chaises :</strong> Mesurer l'assise
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-couch text-warning me-2"></i>
+                                <strong>Canapés :</strong> Mesurer toute la surface
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-bed text-success me-2"></i>
+                                <strong>Lits :</strong> Mesurer le matelas
+                            </li>
+                            <li class="mb-0">
+                                <i class="fas fa-carpet text-danger me-2"></i>
+                                <strong>Tapis :</strong> Mesurer la surface
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tarifs de référence -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-tags me-2"></i>
+                        Tarifs de référence
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="small">
+                        <div class="mb-2">
+                            <span class="badge bg-primary">Lavage simple</span>
+                            <span class="float-end">~200 MRU/m²</span>
+                        </div>
+                        <div class="mb-2">
+                            <span class="badge bg-success">Lavage profond</span>
+                            <span class="float-end">~350 MRU/m²</span>
+                        </div>
+                        <div class="mb-0">
+                            <span class="badge bg-warning">Imperméabilisation</span>
+                            <span class="float-end">~500 MRU/m²</span>
+                        </div>
+                    </div>
+                    <hr>
+                    <p class="text-muted small mb-0">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Les prix exacts sont calculés selon le tarif en vigueur
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let articleCount = 1;
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Mettre la date/heure actuelle par défaut
+    const now = new Date();
+    const dateHeure = now.toISOString().slice(0, 16);
+    document.getElementById('date_heure').value = dateHeure;
+    
+    // Calculer surface pour le premier article
+    setupArticleCalculators(0);
+    
+    // Formatage automatique du téléphone
+    document.getElementById('telephone').addEventListener('input', function() {
+        let value = this.value.replace(/\s/g, '');
+        if (value.length >= 2 && value.length <= 5) {
+            this.value = value.slice(0, 2) + ' ' + value.slice(2);
+        } else if (value.length > 5) {
+            this.value = value.slice(0, 2) + ' ' + value.slice(2, 5) + ' ' + value.slice(5, 8);
+        }
+    });
+});
+
+function ajouterArticle() {
+    articleCount++;
+    const container = document.getElementById('articles-container');
+    
+    const articleHtml = `
+        <div class="article-item border rounded p-3 mb-3 bg-light position-relative">
+            <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-2" onclick="supprimerArticle(this)">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="row">
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">
+                        <i class="fas fa-couch me-1"></i>Type de meuble *
+                    </label>
+                    <select name="type_meuble_${articleCount}" class="form-select form-select-lg" required>
+                        <option value="">Choisir...</option>
+                        {% for type in types_meuble %}
+                        <option value="{{ type.id }}">{{ type.nom }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">
+                        <i class="fas fa-tools me-1"></i>Prestation *
+                    </label>
+                    <select name="prestation_${articleCount}" class="form-select form-select-lg" required>
+                        <option value="">Choisir...</option>
+                        {% for prestation in prestations_meuble %}
+                        <option value="{{ prestation.id }}">{{ prestation.nom }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-bold">
+                        <i class="fas fa-ruler-horizontal me-1"></i>Longueur (m) *
+                    </label>
+                    <input type="number" name="longueur_${articleCount}" class="form-control form-control-lg" 
+                           step="0.01" min="0.1" placeholder="2.5" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-bold">
+                        <i class="fas fa-ruler-vertical me-1"></i>Largeur (m) *
+                    </label>
+                    <input type="number" name="largeur_${articleCount}" class="form-control form-control-lg" 
+                           step="0.01" min="0.1" placeholder="1.8" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-bold">
+                        <i class="fas fa-calculator me-1"></i>Surface
+                    </label>
+                    <input type="text" class="form-control form-control-lg" 
+                           id="surface_${articleCount}" readonly placeholder="0.00 m²">
+                </div>
+            </div>
+        </div>
+    `;
+    
+    container.insertAdjacentHTML('beforeend', articleHtml);
+    setupArticleCalculators(articleCount);
+    updateTotals();
+    document.getElementById('articles_count').value = articleCount + 1;
+}
+
+function supprimerArticle(button) {
+    if (document.querySelectorAll('.article-item').length > 1) {
+        button.closest('.article-item').remove();
+        updateTotals();
+    } else {
+        alert('Au moins un article est requis');
+    }
+}
+
+function setupArticleCalculators(index) {
+    const longueurInput = document.querySelector(`input[name="longueur_${index}"]`);
+    const largeurInput = document.querySelector(`input[name="largeur_${index}"]`);
+    const surfaceInput = document.getElementById(`surface_${index}`);
+    
+    if (longueurInput && largeurInput && surfaceInput) {
+        function calculateSurface() {
+            const longueur = parseFloat(longueurInput.value) || 0;
+            const largeur = parseFloat(largeurInput.value) || 0;
+            const surface = longueur * largeur;
+            surfaceInput.value = surface.toFixed(2) + ' m²';
+            updateTotals();
+        }
+        
+        longueurInput.addEventListener('input', calculateSurface);
+        largeurInput.addEventListener('input', calculateSurface);
+    }
+}
+
+function updateTotals() {
+    const articles = document.querySelectorAll('.article-item');
+    let totalSurface = 0;
+    let articleCount = 0;
+    
+    articles.forEach(article => {
+        const surfaceInput = article.querySelector('input[readonly]');
+        if (surfaceInput) {
+            const surfaceText = surfaceInput.value;
+            const surface = parseFloat(surfaceText.replace(' m²', '')) || 0;
+            totalSurface += surface;
+            articleCount++;
+        }
+    });
+    
+    // Estimation approximative (300 MRU/m²)
+    const totalEstime = totalSurface * 300;
+    
+    document.getElementById('total-articles').textContent = articleCount;
+    document.getElementById('total-surface').textContent = totalSurface.toFixed(2) + ' m²';
+    document.getElementById('total-estime').textContent = Math.round(totalEstime) + ' MRU';
+}
+</script>
+{% endblock %}

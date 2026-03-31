@@ -1,0 +1,39 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Déconnexion - CleanManager{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-sign-out-alt me-2"></i>
+                        Déconnexion réussie
+                    </h4>
+                </div>
+                <div class="card-body p-4 text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>
+                    </div>
+                    
+                    <h5 class="mb-3">Vous avez été déconnecté avec succès</h5>
+                    
+                    <p class="text-muted mb-4">
+                        Merci d'utiliser CleanManager. À bientôt !
+                    </p>
+                    
+                    <div class="d-grid">
+                        <a href="{% url 'login' %}" class="btn btn-success">
+                            <i class="fas fa-sign-in-alt me-2"></i>
+                            Se reconnecter
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

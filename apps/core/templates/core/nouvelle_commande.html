@@ -1,0 +1,790 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Nouvelle Commande - CleanManager{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="h3 mb-0">
+                        <i class="fas fa-plus-circle me-2"></i>
+                        Nouvelle Commande
+                    </h2>
+                    <p class="text-muted mb-0">Créez une nouvelle commande de lavage</p>
+                </div>
+                <div>
+                    <a href="{% url 'dashboard:index' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Retour au tableau de bord
+                    </a>
+                </div>
+            </div>
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        <i class="fas fa-{% if message.tags == 'error' %}exclamation-triangle{% else %}check-circle{% endif %} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Sélection du type de commande -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list me-2"></i>
+                        Type de commande
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="type-selector">
+                        <div class="type-card" onclick="showForm('auto')">
+                            <div class="icon">
+                                <i class="fas fa-car"></i>
+                            </div>
+                            <h6>Lavage Auto</h6>
+                            <p class="mb-0 small">Service rapide</p>
+                        </div>
+                        
+                        <div class="type-card" onclick="showForm('domicile')">
+                            <div class="icon">
+                                <i class="fas fa-home"></i>
+                            </div>
+                            <h6>Service Domicile</h6>
+                            <p class="mb-0 small">À votre domicile</p>
+                        </div>
+                        
+                        <div class="type-card" onclick="showForm('magasin')">
+                            <div class="icon">
+                                <i class="fas fa-store"></i>
+                            </div>
+                            <h6>Dépôt Magasin</h6>
+                            <p class="mb-0 small">En agence</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulaire Auto -->
+            <div id="form-auto" class="form-section">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-car me-2"></i>
+                            Lavage Auto
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="type_commande" value="auto">
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="auto_nom" class="form-label">Nom du client</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">
+                                                <i class="fas fa-user"></i>
+                                            </span>
+                                            <input type="text" name="nom" id="auto_nom" class="form-control" placeholder="Nom du client" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="auto_telephone" class="form-label">Téléphone</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">
+                                                <i class="fas fa-phone"></i>
+                                            </span>
+                                            <input type="tel" name="telephone" id="auto_telephone" class="form-control" placeholder="+222 XX XXX XXX" required>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="auto_prestation" class="form-label">Prestation</label>
+                                        <select name="prestation_id" id="auto_prestation" class="form-select" required>
+                                            <option value="">Choisir une prestation</option>
+                                            {% for prestation in prestations_auto %}
+                                                <option value="{{ prestation.id }}">{{ prestation.nom }} - {{ prestation.prix }} MRU</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="auto_mode_paiement" class="form-label">Mode de paiement</label>
+                                        <select name="mode_paiement" id="auto_mode_paiement" class="form-select" required>
+                                            <option value="especes">Espèces</option>
+                                            <option value="bankily">Bankily</option>
+                                            <option value="masrivi">Masrivi</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="auto_vehicule" class="form-label">Véhicule</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">
+                                                <i class="fas fa-car-side"></i>
+                                            </span>
+                                            <input type="text" name="vehicule" id="auto_vehicule" class="form-control" placeholder="Marque et modèle" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="auto_plaque" class="form-label">Plaque d'immatriculation</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">
+                                                <i class="fas fa-id-card"></i>
+                                            </span>
+                                            <input type="text" name="plaque" id="auto_plaque" class="form-control" placeholder="MRU-1234" required>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="auto_date_heure" class="form-label">Date et heure</label>
+                                        <input type="datetime-local" name="date_heure" id="auto_date_heure" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="auto_notes" class="form-label">Notes</label>
+                                        <textarea name="notes" id="auto_notes" class="form-control" rows="1" placeholder="Notes supplémentaires..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-plus-circle me-2"></i>
+                                    Créer la commande auto
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulaire Domicile -->
+            <div id="form-domicile" class="form-section">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-home me-2"></i>
+                            Service Domicile
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="type_commande" value="domicile">
+                            <input type="hidden" name="articles_count" id="domicile_articles_count" value="1">
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="domicile_nom" class="form-label">Nom du client</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">
+                                                <i class="fas fa-user"></i>
+                                            </span>
+                                            <input type="text" name="nom" id="domicile_nom" class="form-control" placeholder="Nom du client" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="domicile_telephone" class="form-label">Téléphone</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">
+                                                <i class="fas fa-phone"></i>
+                                            </span>
+                                            <input type="tel" name="telephone" id="domicile_telephone" class="form-control" placeholder="+222 XX XXX XXX" required>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="domicile_adresse" class="form-label">Adresse</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                    </span>
+                                    <input type="text" name="adresse" id="domicile_adresse" class="form-control" placeholder="Adresse complète" required>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="domicile_date_heure" class="form-label">Date et heure</label>
+                                        <input type="datetime-local" name="date_heure" id="domicile_date_heure" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="domicile_mode_paiement" class="form-label">Mode de paiement</label>
+                                        <select name="mode_paiement" id="domicile_mode_paiement" class="form-select" required>
+                                            <option value="especes">Espèces</option>
+                                            <option value="bankily">Bankily</option>
+                                            <option value="masrivi">Masrivi</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Articles -->
+                            <div class="mb-3">
+                                <h6 class="mb-3"><i class="fas fa-couch me-2"></i>Articles à laver</h6>
+                                <div id="domicile_articles">
+                                    <div class="article-item card mb-2">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <h6 class="mb-0">Article 1</h6>
+                                                <div class="price-display" id="domicile_price_0">
+                                                    <span class="badge bg-secondary">0 MRU</span>
+                                                </div>
+                                            </div>
+                                            <div class="row g-2">
+                                                <div class="col-md-3">
+                                                    <select name="type_meuble_0" class="form-select form-select-sm" onchange="calculateDomicilePrice(0)">
+                                                        <option value="">Type de meuble</option>
+                                                        {% for type in types_meuble %}
+                                                            <option value="{{ type.id }}">{{ type.nom }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <select name="prestation_0" class="form-select form-select-sm" onchange="calculateDomicilePrice(0)">
+                                                        <option value="">Prestation</option>
+                                                        {% for prestation in prestations_meuble %}
+                                                            <option value="{{ prestation.id }}">{{ prestation.nom }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <input type="number" name="longueur_0" class="form-control form-control-sm" placeholder="Longueur" step="0.1" min="0.1" onchange="calculateDomicilePrice(0)">
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <input type="number" name="largeur_0" class="form-control form-control-sm" placeholder="Largeur" step="0.1" min="0.1" onchange="calculateDomicilePrice(0)">
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <input type="text" class="form-control form-control-sm" placeholder="Prix" readonly id="domicile_price_input_0">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="addDomicileArticle()">
+                                        <i class="fas fa-plus me-2"></i>Ajouter un article
+                                    </button>
+                                    <div class="total-display">
+                                        <strong>Total : </strong>
+                                        <span id="domicile_total_price" class="badge bg-primary">0 MRU</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="domicile_notes" class="form-label">Notes</label>
+                                <textarea name="notes" id="domicile_notes" class="form-control" rows="2" placeholder="Notes supplémentaires..."></textarea>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-info">
+                                    <i class="fas fa-plus-circle me-2"></i>
+                                    Créer la commande domicile
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulaire Magasin -->
+            <div id="form-magasin" class="form-section">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">
+                            <i class="fas fa-store me-2"></i>
+                            Dépôt Magasin
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="type_commande" value="magasin">
+                            <input type="hidden" name="articles_count" id="magasin_articles_count" value="1">
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="magasin_nom" class="form-label">Nom du client</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">
+                                                <i class="fas fa-user"></i>
+                                            </span>
+                                            <input type="text" name="nom" id="magasin_nom" class="form-control" placeholder="Nom du client" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="magasin_telephone" class="form-label">Téléphone</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">
+                                                <i class="fas fa-phone"></i>
+                                            </span>
+                                            <input type="tel" name="telephone" id="magasin_telephone" class="form-control" placeholder="+222 XX XXX XXX" required>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="mb-3">
+                                        <label for="magasin_adresse" class="form-label">Adresse de livraison</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">
+                                                <i class="fas fa-map-marker-alt"></i>
+                                            </span>
+                                            <input type="text" name="adresse" id="magasin_adresse" class="form-control" placeholder="Adresse complète pour la livraison des meubles nettoyés" required>
+                                        </div>
+                                        <small class="form-text text-muted">Cette adresse sera utilisée pour la livraison de vos meubles après nettoyage</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="magasin_date_depot" class="form-label">Date de dépôt</label>
+                                        <input type="date" name="date_depot" id="magasin_date_depot" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="magasin_date_prevue" class="form-label">Date de retrait prévue</label>
+                                        <input type="date" name="date_prevue" id="magasin_date_prevue" class="form-control" required>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="magasin_mode_paiement" class="form-label">Mode de paiement</label>
+                                        <select name="mode_paiement" id="magasin_mode_paiement" class="form-select" required>
+                                            <option value="especes">Espèces</option>
+                                            <option value="bankily">Bankily</option>
+                                            <option value="masrivi">Masrivi</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="magasin_avance" class="form-label">Avance (MRU)</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">
+                                                <i class="fas fa-money-bill-wave"></i>
+                                            </span>
+                                            <input type="number" name="avance" id="magasin_avance" class="form-control" placeholder="0" min="0" step="100">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Articles -->
+                            <div class="mb-3">
+                                <h6 class="mb-3"><i class="fas fa-couch me-2"></i>Articles à déposer</h6>
+                                <div id="magasin_articles">
+                                    <div class="article-item card mb-2">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <h6 class="mb-0">Article 1</h6>
+                                                <div class="price-display" id="magasin_price_0">
+                                                    <span class="badge bg-secondary">0 MRU</span>
+                                                </div>
+                                            </div>
+                                            <div class="row g-2">
+                                                <div class="col-md-3">
+                                                    <select name="type_meuble_0" class="form-select form-select-sm" onchange="calculateMagasinPrice(0)">
+                                                        <option value="">Type de meuble</option>
+                                                        {% for type in types_meuble %}
+                                                            <option value="{{ type.id }}">{{ type.nom }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <select name="prestation_0" class="form-select form-select-sm" onchange="calculateMagasinPrice(0)">
+                                                        <option value="">Prestation</option>
+                                                        {% for prestation in prestations_meuble %}
+                                                            <option value="{{ prestation.id }}">{{ prestation.nom }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <input type="number" name="longueur_0" class="form-control form-control-sm" placeholder="Longueur" step="0.1" min="0.1" onchange="calculateMagasinPrice(0)">
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <input type="number" name="largeur_0" class="form-control form-control-sm" placeholder="Largeur" step="0.1" min="0.1" onchange="calculateMagasinPrice(0)">
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <input type="text" class="form-control form-control-sm" placeholder="Prix" readonly id="magasin_price_input_0">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <button type="button" class="btn btn-outline-warning btn-sm" onclick="addMagasinArticle()">
+                                        <i class="fas fa-plus me-2"></i>Ajouter un article
+                                    </button>
+                                    <div class="total-display">
+                                        <strong>Total : </strong>
+                                        <span id="magasin_total_price" class="badge bg-warning">0 MRU</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="magasin_notes" class="form-label">Notes</label>
+                                <textarea name="notes" id="magasin_notes" class="form-control" rows="2" placeholder="Notes supplémentaires..."></textarea>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-warning">
+                                    <i class="fas fa-plus-circle me-2"></i>
+                                    Créer le dépôt magasin
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.type-selector {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.type-card {
+    background: #f8f9fa;
+    border: 2px solid #e9ecef;
+    border-radius: 15px;
+    padding: 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex: 1;
+    min-width: 150px;
+    max-width: 200px;
+}
+
+.type-card:hover {
+    border-color: #667eea;
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(102, 126, 234, 0.2);
+}
+
+.type-card.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-color: #667eea;
+}
+
+.type-card .icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+.form-section {
+    display: none;
+}
+
+.form-section.active {
+    display: block;
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.article-item {
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+}
+
+.btn-add-article {
+    border-radius: 8px;
+}
+</style>
+
+<script>
+let domicileArticleCount = 1;
+let magasinArticleCount = 1;
+
+// Tarifs de base par type de meuble et prestation
+const tarifs = {
+    'Canapé': {'Lavage simple': 150, 'Lavage profond': 250, 'Détachage': 300},
+    'Fauteuil': {'Lavage simple': 100, 'Lavage profond': 180, 'Détachage': 220},
+    'Matelas': {'Lavage simple': 80, 'Lavage profond': 150, 'Traitement anti-acarien': 200},
+    'Tapis': {'Lavage simple': 120, 'Lavage profond': 200, 'Détachage': 250},
+    'Rideau': {'Lavage simple': 60, 'Repassage': 80},
+    'Couette': {'Lavage simple': 100, 'Séchage': 50},
+    'Coussin': {'Lavage simple': 40},
+    'Voiture': {'Lavage simple': 200, 'Lavage profond': 350},
+    'Siège bébé': {'Lavage simple': 80, 'Détachage': 120},
+    'Linge de lit': {'Lavage simple': 70, 'Repassage': 90}
+};
+
+function showForm(type) {
+    // Masquer tous les formulaires
+    document.querySelectorAll('.form-section').forEach(section => {
+        section.classList.remove('active');
+    });
+    
+    // Désactiver toutes les cartes
+    document.querySelectorAll('.type-card').forEach(card => {
+        card.classList.remove('active');
+    });
+    
+    // Afficher le formulaire sélectionné
+    const form = document.getElementById('form-' + type);
+    if (form) {
+        form.classList.add('active');
+    }
+    
+    // Activer la carte sélectionnée
+    event.target.closest('.type-card').classList.add('active');
+}
+
+function calculateDomicilePrice(articleIndex) {
+    const typeSelect = document.querySelector(`select[name="type_meuble_${articleIndex}"]`);
+    const prestationSelect = document.querySelector(`select[name="prestation_${articleIndex}"]`);
+    const longueurInput = document.querySelector(`input[name="longueur_${articleIndex}"]`);
+    const largeurInput = document.querySelector(`input[name="largeur_${articleIndex}"]`);
+    const priceDisplay = document.getElementById(`domicile_price_${articleIndex}`);
+    const priceInput = document.getElementById(`domicile_price_input_${articleIndex}`);
+    
+    if (typeSelect.value && prestationSelect.value && longueurInput.value && largeurInput.value) {
+        const type = typeSelect.options[typeSelect.selectedIndex].text;
+        const prestation = prestationSelect.options[prestationSelect.selectedIndex].text;
+        const longueur = parseFloat(longueurInput.value);
+        const largeur = parseFloat(largeurInput.value);
+        
+        const prixM2 = tarifs[type] && tarifs[type][prestation] ? tarifs[type][prestation] : 100;
+        const surface = longueur * largeur;
+        const prix = Math.round(surface * prixM2);
+        
+        priceDisplay.innerHTML = `<span class="badge bg-success">${prix} MRU</span>`;
+        priceInput.value = `${prix} MRU`;
+    } else {
+        priceDisplay.innerHTML = `<span class="badge bg-secondary">0 MRU</span>`;
+        priceInput.value = '';
+    }
+    
+    calculateDomicileTotal();
+}
+
+function calculateDomicileTotal() {
+    let total = 0;
+    const articles = document.querySelectorAll('#domicile_articles .article-item');
+    
+    articles.forEach((article, index) => {
+        const priceInput = article.querySelector(`input[id^="domicile_price_input_"]`);
+        if (priceInput && priceInput.value) {
+            const prix = parseInt(priceInput.value.replace(' MRU', ''));
+            total += prix;
+        }
+    });
+    
+    document.getElementById('domicile_total_price').innerHTML = `${total} MRU`;
+    document.getElementById('domicile_total_price').className = total > 0 ? 'badge bg-primary' : 'badge bg-secondary';
+}
+
+function calculateMagasinPrice(articleIndex) {
+    const typeSelect = document.querySelector(`select[name="type_meuble_${articleIndex}"]`);
+    const prestationSelect = document.querySelector(`select[name="prestation_${articleIndex}"]`);
+    const longueurInput = document.querySelector(`input[name="longueur_${articleIndex}"]`);
+    const largeurInput = document.querySelector(`input[name="largeur_${articleIndex}"]`);
+    const priceDisplay = document.getElementById(`magasin_price_${articleIndex}`);
+    const priceInput = document.getElementById(`magasin_price_input_${articleIndex}`);
+    
+    if (typeSelect.value && prestationSelect.value && longueurInput.value && largeurInput.value) {
+        const type = typeSelect.options[typeSelect.selectedIndex].text;
+        const prestation = prestationSelect.options[prestationSelect.selectedIndex].text;
+        const longueur = parseFloat(longueurInput.value);
+        const largeur = parseFloat(largeurInput.value);
+        
+        const prixM2 = tarifs[type] && tarifs[type][prestation] ? tarifs[type][prestation] : 100;
+        const surface = longueur * largeur;
+        const prix = Math.round(surface * prixM2);
+        
+        priceDisplay.innerHTML = `<span class="badge bg-warning">${prix} MRU</span>`;
+        priceInput.value = `${prix} MRU`;
+    } else {
+        priceDisplay.innerHTML = `<span class="badge bg-secondary">0 MRU</span>`;
+        priceInput.value = '';
+    }
+    
+    calculateMagasinTotal();
+}
+
+function calculateMagasinTotal() {
+    let total = 0;
+    const articles = document.querySelectorAll('#magasin_articles .article-item');
+    
+    articles.forEach((article, index) => {
+        const priceInput = article.querySelector(`input[id^="magasin_price_input_"]`);
+        if (priceInput && priceInput.value) {
+            const prix = parseInt(priceInput.value.replace(' MRU', ''));
+            total += prix;
+        }
+    });
+    
+    document.getElementById('magasin_total_price').innerHTML = `${total} MRU`;
+    document.getElementById('magasin_total_price').className = total > 0 ? 'badge bg-warning' : 'badge bg-secondary';
+}
+    
+function addDomicileArticle() {
+    const container = document.getElementById('domicile_articles');
+    const articleDiv = document.createElement('div');
+    articleDiv.className = 'article-item card mb-2';
+    
+    const typesMeuble = `{% for type in types_meuble %}<option value="{{ type.id }}">{{ type.nom }}</option>{% endfor %}`;
+    const prestationsMeuble = `{% for prestation in prestations_meuble %}<option value="{{ prestation.id }}">{{ prestation.nom }}</option>{% endfor %}`;
+    
+    articleDiv.innerHTML = `
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="mb-0">Article ${domicileArticleCount + 1}</h6>
+                <div class="price-display" id="domicile_price_${domicileArticleCount}">
+                    <span class="badge bg-secondary">0 MRU</span>
+                </div>
+            </div>
+            <div class="row g-2">
+                <div class="col-md-3">
+                    <select name="type_meuble_${domicileArticleCount}" class="form-select form-select-sm" onchange="calculateDomicilePrice(${domicileArticleCount})">
+                        <option value="">Type de meuble</option>
+                        ${typesMeuble}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="prestation_${domicileArticleCount}" class="form-select form-select-sm" onchange="calculateDomicilePrice(${domicileArticleCount})">
+                        <option value="">Prestation</option>
+                        ${prestationsMeuble}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="number" name="longueur_${domicileArticleCount}" class="form-control form-control-sm" placeholder="Longueur" step="0.1" min="0.1" onchange="calculateDomicilePrice(${domicileArticleCount})">
+                </div>
+                <div class="col-md-2">
+                    <input type="number" name="largeur_${domicileArticleCount}" class="form-control form-control-sm" placeholder="Largeur" step="0.1" min="0.1" onchange="calculateDomicilePrice(${domicileArticleCount})">
+                </div>
+                <div class="col-md-2">
+                    <input type="text" class="form-control form-control-sm" placeholder="Prix" readonly id="domicile_price_input_${domicileArticleCount}">
+                </div>
+            </div>
+            <div class="mt-2">
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.article-item').remove(); calculateDomicileTotal();">
+                    <i class="fas fa-trash"></i> Supprimer
+                </button>
+            </div>
+        </div>
+    `;
+    
+    container.appendChild(articleDiv);
+    domicileArticleCount++;
+    document.getElementById('domicile_articles_count').value = domicileArticleCount;
+}
+    
+function addMagasinArticle() {
+    const container = document.getElementById('magasin_articles');
+    const articleDiv = document.createElement('div');
+    articleDiv.className = 'article-item card mb-2';
+    
+    const typesMeuble = `{% for type in types_meuble %}<option value="{{ type.id }}">{{ type.nom }}</option>{% endfor %}`;
+    const prestationsMeuble = `{% for prestation in prestations_meuble %}<option value="{{ prestation.id }}">{{ prestation.nom }}</option>{% endfor %}`;
+    
+    articleDiv.innerHTML = `
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="mb-0">Article ${magasinArticleCount + 1}</h6>
+                <div class="price-display" id="magasin_price_${magasinArticleCount}">
+                    <span class="badge bg-secondary">0 MRU</span>
+                </div>
+            </div>
+            <div class="row g-2">
+                <div class="col-md-3">
+                    <select name="type_meuble_${magasinArticleCount}" class="form-select form-select-sm" onchange="calculateMagasinPrice(${magasinArticleCount})">
+                        <option value="">Type de meuble</option>
+                        ${typesMeuble}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="prestation_${magasinArticleCount}" class="form-select form-select-sm" onchange="calculateMagasinPrice(${magasinArticleCount})">
+                        <option value="">Prestation</option>
+                        ${prestationsMeuble}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="number" name="longueur_${magasinArticleCount}" class="form-control form-control-sm" placeholder="Longueur" step="0.1" min="0.1" onchange="calculateMagasinPrice(${magasinArticleCount})">
+                </div>
+                <div class="col-md-2">
+                    <input type="number" name="largeur_${magasinArticleCount}" class="form-control form-control-sm" placeholder="Largeur" step="0.1" min="0.1" onchange="calculateMagasinPrice(${magasinArticleCount})">
+                </div>
+                <div class="col-md-2">
+                    <input type="text" class="form-control form-control-sm" placeholder="Prix" readonly id="magasin_price_input_${magasinArticleCount}">
+                </div>
+            </div>
+            <div class="mt-2">
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.article-item').remove(); calculateMagasinTotal();">
+                    <i class="fas fa-trash"></i> Supprimer
+                </button>
+            </div>
+        </div>
+    `;
+    
+    container.appendChild(articleDiv);
+    magasinArticleCount++;
+    document.getElementById('magasin_articles_count').value = magasinArticleCount;
+}
+</script>
+{% endblock %}

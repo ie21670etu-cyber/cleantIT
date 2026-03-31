@@ -1,0 +1,58 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Caisse - CleanManager{% endblock %}
+
+{% block page_title %}
+Gestion de Caisse
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Tableau de Bord Caisse</h5>
+                </div>
+                <div class="card-body">
+                    <p>Template de test - Si vous voyez ceci, le template fonctionne!</p>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="card bg-success text-white">
+                                <div class="card-body text-center">
+                                    <h6>Recettes du jour</h6>
+                                    <h4>0 MRU</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-danger text-white">
+                                <div class="card-body text-center">
+                                    <h6>Dépenses du jour</h6>
+                                    <h4>0 MRU</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-info text-white">
+                                <div class="card-body text-center">
+                                    <h6>Solde actuel</h6>
+                                    <h4>0 MRU</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-warning text-white">
+                                <div class="card-body text-center">
+                                    <h6>Transactions</h6>
+                                    <h4>0</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

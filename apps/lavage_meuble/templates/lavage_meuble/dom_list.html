@@ -1,0 +1,243 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Commandes Domicile - CleanManager{% endblock %}
+
+{% block page_title %}
+Commandes Domicile
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-home me-2"></i>
+                        Commandes Domicile
+                    </h5>
+                    <a href="{% url 'lavage_meuble:dom_create' %}" class="btn btn-light btn-sm">
+                        <i class="fas fa-plus me-2"></i>
+                        Nouvelle Commande
+                    </a>
+                </div>
+                <div class="card-body">
+                    <!-- Filtres -->
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <select name="statut" class="form-select" id="statut-filter">
+                                <option value="">Tous les statuts</option>
+                                {% for statut, label in statuts %}
+                                <option value="{{ statut }}" {% if request.GET.statut == statut %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" placeholder="Rechercher..." id="search-input">
+                        </div>
+                        <div class="col-md-4">
+                            <button type="button" class="btn btn-outline-primary" onclick="applyFilters()">
+                                <i class="fas fa-filter me-2"></i>
+                                Appliquer
+                            </button>
+                            <a href="{% url 'lavage_meuble:dom_list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-redo me-2"></i>
+                                Réinitialiser
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Statistiques -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted mb-1">Total</h6>
+                                    <h4 class="mb-0">{{ stats.total }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-warning bg-opacity-10">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted mb-1">En cours</h6>
+                                    <h4 class="mb-0 text-warning">{{ stats.en_cours }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-success bg-opacity-10">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted mb-1">Terminées</h6>
+                                    <h4 class="mb-0 text-success">{{ stats.terminees }}</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-info bg-opacity-10">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted mb-1">CA du jour</h6>
+                                    <h4 class="mb-0 text-info">{{ stats.chiffre_affaires|intcomma }} MRU</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tableau des commandes -->
+                    {% if commandes %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Référence</th>
+                                    <th>Client</th>
+                                    <th>Adresse</th>
+                                    <th>Date/Heure</th>
+                                    <th>Montant</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for commande in commandes %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ commande.reference }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ commande.created_at|date:"d/m/Y H:i" }}</small>
+                                    </td>
+                                    <td>
+                                        {{ commande.client.nom }}
+                                        <br>
+                                        <small class="text-muted">{{ commande.client.telephone }}</small>
+                                    </td>
+                                    <td>
+                                        {{ commande.adresse }}
+                                        <br>
+                                        {% if commande.articles.all %}
+                                        <small class="text-info">{{ commande.articles.all|length }} article(s)</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {{ commande.date_heure|date:"d/m/Y H:i" }}
+                                        <br>
+                                        {% if commande.date_heure < now %}
+                                        <small class="text-warning">En retard</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <strong>{{ commande.montant_total|intcomma }} MRU</strong>
+                                        <br>
+                                        <small class="text-muted">{{ commande.mode_paiement|title }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{% if commande.statut == 'termine' %}success{% elif commande.statut == 'en_cours' %}warning{% else %}secondary{% endif %}">
+                                            {{ commande.get_statut_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'lavage_meuble:dom_detail' commande.id %}" class="btn btn-outline-primary" title="Voir">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            {% if commande.statut != 'termine' %}
+                                            <form method="post" action="{% url 'lavage_meuble:dom_statut' commande.id %}" class="d-inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-outline-success" title="Changer statut">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                            </form>
+                                            {% endif %}
+                                            {% if commande.statut == 'termine' %}
+                                            <a href="{% url 'lavage_meuble:dom_recu' commande.id %}" class="btn btn-outline-info" title="Reçu">
+                                                <i class="fas fa-receipt"></i>
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if is_paginated %}
+                    <nav aria-label="Pagination">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1">Premier</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Précédent</a>
+                            </li>
+                            {% endif %}
+                            
+                            <li class="page-item active">
+                                <span class="page-link">Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>
+                            </li>
+                            
+                            {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Suivant</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Dernier</a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                    
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-home text-muted" style="font-size: 4rem;"></i>
+                        <h5 class="mt-3 text-muted">Aucune commande trouvée</h5>
+                        <p class="text-muted">Commencez par créer une nouvelle commande domicile.</p>
+                        <a href="{% url 'lavage_meuble:dom_create' %}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>
+                            Créer une commande
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function applyFilters() {
+    const statut = document.getElementById('statut-filter').value;
+    const search = document.getElementById('search-input').value;
+    
+    let url = new URL(window.location);
+    
+    if (statut) {
+        url.searchParams.set('statut', statut);
+    } else {
+        url.searchParams.delete('statut');
+    }
+    
+    if (search) {
+        url.searchParams.set('search', search);
+    } else {
+        url.searchParams.delete('search');
+    }
+    
+    window.location.href = url.toString();
+}
+
+// Appliquer les filtres automatiquement quand on change le statut
+document.getElementById('statut-filter').addEventListener('change', applyFilters);
+
+// Recherche avec Enter
+document.getElementById('search-input').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        applyFilters();
+    }
+});
+</script>
+{% endblock %}

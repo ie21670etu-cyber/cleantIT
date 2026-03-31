@@ -1,0 +1,121 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Commande Auto {{ commande.reference }} - CleanManager{% endblock %}
+
+{% block page_title %}
+Commande Auto #{{ commande.reference }}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-car me-2"></i>
+                        Détails de la Commande
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Informations Client</h6>
+                            <p><strong>Nom :</strong> {{ commande.client.nom }}</p>
+                            <p><strong>Téléphone :</strong> {{ commande.client.telephone }}</p>
+                            {% if commande.client.adresse %}
+                            <p><strong>Adresse :</strong> {{ commande.client.adresse }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Informations Véhicule</h6>
+                            <p><strong>Véhicule :</strong> {{ commande.vehicule }}</p>
+                            <p><strong>Plaque :</strong> {{ commande.plaque }}</p>
+                            <p><strong>Prestation :</strong> {{ commande.prestation.nom }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Détails Service</h6>
+                            <p><strong>Date/Heure :</strong> {{ commande.date_heure|date:"d/m/Y H:i" }}</p>
+                            <p><strong>Mode paiement :</strong> {{ commande.get_mode_paiement_display }}</p>
+                            <p><strong>Statut :</strong> 
+                                <span class="badge {% if commande.statut == 'termine' %}bg-success{% elif commande.statut == 'en_cours' %}bg-warning{% else %}bg-secondary{% endif %}">
+                                    {{ commande.get_statut_display }}
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Paiement</h6>
+                            <p><strong>Montant :</strong> <span class="badge bg-primary">{{ commande.montant }} MRU</span></p>
+                            {% if commande.notes %}
+                            <p><strong>Notes :</strong> {{ commande.notes }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if commande.notes %}
+                    <div class="mb-4">
+                        <h6 class="text-muted">Notes supplémentaires</h6>
+                        <p>{{ commande.notes }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cogs me-2"></i>
+                        Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if commande.statut == 'attente' %}
+                        <a href="{% url 'lavage_auto:statut' commande.pk %}" class="btn btn-warning">
+                            <i class="fas fa-play me-2"></i>
+                            Démarrer le service
+                        </a>
+                        {% elif commande.statut == 'en_cours' %}
+                        <a href="{% url 'lavage_auto:statut' commande.pk %}" class="btn btn-success">
+                            <i class="fas fa-check me-2"></i>
+                            Terminer le service
+                        </a>
+                        {% endif %}
+                        
+                        <a href="{% url 'lavage_auto:recu' commande.pk %}" class="btn btn-outline-primary">
+                            <i class="fas fa-receipt me-2"></i>
+                            Imprimer reçu
+                        </a>
+                        
+                        <a href="{% url 'lavage_auto:list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Retour à la liste
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm mt-3">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Informations système
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Créée le :</strong> {{ commande.created_at|date:"d/m/Y H:i" }}</p>
+                    {% if commande.agence %}
+                    <p class="mb-0"><strong>Agence :</strong> {{ commande.agence.nom }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

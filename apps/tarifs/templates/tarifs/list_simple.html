@@ -1,0 +1,26 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Tarifs - CleanManager{% endblock %}
+
+{% block page_title %}
+Gestion des Tarifs
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Tarifs</h5>
+                </div>
+                <div class="card-body">
+                    <p>Template de test - Si vous voyez ceci, le template fonctionne!</p>
+                    <p>Prestations auto: {{ prestations_auto|length }}</p>
+                    <p>Tarifs meuble: {{ tarifs_meuble|length }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

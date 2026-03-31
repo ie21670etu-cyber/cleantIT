@@ -1,0 +1,203 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Clôture de Caisse - CleanManager{% endblock %}
+
+{% block page_title %}
+Clôture de Caisse
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-sync me-2"></i>
+                        Clôture de Caisse du {{ today|date:"d/m/Y" }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if cloture %}
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            La caisse a déjà été clôturée aujourd'hui à {{ cloture.created_at|date:"H:i" }}.
+                        </div>
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <h6>Résumé de la clôture</h6>
+                                <table class="table table-sm">
+                                    <tr>
+                                        <td>Total recettes:</td>
+                                        <td class="text-success">{{ cloture.total_recettes }} MRU</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Total dépenses:</td>
+                                        <td class="text-danger">{{ cloture.total_depenses }} MRU</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Solde:</strong></td>
+                                        <td class="text-primary"><strong>{{ cloture.solde }} MRU</strong></td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Effectuée par</h6>
+                                <p>{{ cloture.utilisateur.username }}</p>
+                                <small class="text-muted">Le {{ cloture.created_at|date:"d/m/Y H:i" }}</small>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'caisse:index' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Retour à la caisse
+                            </a>
+                            <button class="btn btn-warning" onclick="if(confirm('Voulez-vous vraiment refaire la clôture ?')) { window.location.href='{% url 'caisse:cloture' %}?force=1'; }">
+                                <i class="fas fa-redo me-2"></i>
+                                Refaire la clôture
+                            </button>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Préparez-vous à clôturer la caisse. Vérifiez que toutes les transactions du jour sont enregistrées.
+                        </div>
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <div class="card bg-success text-white">
+                                    <div class="card-body text-center">
+                                        <h6>Recettes du jour</h6>
+                                        <h4>{{ stats.recettes|default:0 }} MRU</h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-danger text-white">
+                                    <div class="card-body text-center">
+                                        <h6>Dépenses du jour</h6>
+                                        <h4>{{ stats.depenses|default:0 }} MRU</h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-primary text-white">
+                                    <div class="card-body text-center">
+                                        <h6>Solde du jour</h6>
+                                        <h4>{{ stats.solde|default:0 }} MRU</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <h6>Répartition par mode de paiement</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Mode de paiement</th>
+                                                <th>Nombre</th>
+                                                <th>Montant</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Espèces</td>
+                                                <td>{{ stats.especes.nombre|default:0 }}</td>
+                                                <td>{{ stats.especes.montant|default:0 }} MRU</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Carte bancaire</td>
+                                                <td>{{ stats.carte.nombre|default:0 }}</td>
+                                                <td>{{ stats.carte.montant|default:0 }} MRU</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Mobile money</td>
+                                                <td>{{ stats.mobile.nombre|default:0 }}</td>
+                                                <td>{{ stats.mobile.montant|default:0 }} MRU</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Virement</td>
+                                                <td>{{ stats.virement.nombre|default:0 }}</td>
+                                                <td>{{ stats.virement.montant|default:0 }} MRU</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="row mb-3">
+                                <div class="col-md-12">
+                                    <label for="id_notes" class="form-label">Notes de clôture</label>
+                                    <textarea name="notes" id="id_notes" class="form-control" rows="3" placeholder="Notes importantes sur la journée..."></textarea>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'caisse:index' %}" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>
+                                    Annuler
+                                </a>
+                                <button type="submit" class="btn btn-info" onclick="return confirm('Confirmez-vous la clôture de la caisse ? Cette action est irréversible.')">
+                                    <i class="fas fa-sync me-2"></i>
+                                    Confirmer la clôture
+                                </button>
+                            </div>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Points de contrôle
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span>Transactions enregistrées</span>
+                                <span class="badge bg-success">OK</span>
+                            </div>
+                        </div>
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span>Solde cohérent</span>
+                                <span class="badge bg-success">OK</span>
+                            </div>
+                        </div>
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span>Fond de caisse</span>
+                                <span class="badge bg-info">10 000 MRU</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <h6>Conseils avant clôture</h6>
+                        <ul class="small">
+                            <li>Vérifiez toutes les factures</li>
+                            <li>Comptez l'argent en caisse</li>
+                            <li>Imprimez le rapport du jour</li>
+                            <li>Notez les anomalies</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

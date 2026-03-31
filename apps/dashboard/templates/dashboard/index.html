@@ -1,0 +1,463 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Tableau de bord - CleanManager{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-0">
+                        <i class="fas fa-tachometer-alt me-2 text-primary"></i>
+                        Tableau de bord
+                    </h4>
+                    <small class="text-muted">Vue d'ensemble de l'activité</small>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-outline-primary">
+                        <i class="fas fa-calendar me-2"></i>
+                        Aujourd'hui
+                    </button>
+                    <button class="btn btn-outline-secondary">
+                        <i class="fas fa-download me-2"></i>
+                        Exporter
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques principales -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-gradient-primary text-white border-0 shadow-lg">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-uppercase text-light">Commandes aujourd'hui</h6>
+                            <h2 class="mb-0">{{ stats.commandes_aujourdhui }}</h2>
+                            <small class="text-light">
+                                <i class="fas fa-arrow-up me-1"></i>
+                                +12% vs hier
+                            </small>
+                        </div>
+                        <div class="icon-shape bg-white bg-opacity-20 rounded-circle p-3">
+                            <i class="fas fa-car fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card bg-gradient-success text-white border-0 shadow-lg">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-uppercase text-light">Chiffre d'affaires</h6>
+                            <h2 class="mb-0">{{ stats.chiffre_affaires_jour }} MRU</h2>
+                            <small class="text-light">
+                                <i class="fas fa-arrow-up me-1"></i>
+                                +8% vs hier
+                            </small>
+                        </div>
+                        <div class="icon-shape bg-white bg-opacity-20 rounded-circle p-3">
+                            <i class="fas fa-money-bill-wave fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card bg-gradient-warning text-white border-0 shadow-lg">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-uppercase text-light">Employés présents</h6>
+                            <h2 class="mb-0">{{ stats.employes_presents|length }}</h2>
+                            <small class="text-light">
+                                <i class="fas fa-users me-1"></i>
+                                sur 15 total
+                            </small>
+                        </div>
+                        <div class="icon-shape bg-white bg-opacity-20 rounded-circle p-3">
+                            <i class="fas fa-users fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card bg-gradient-info text-white border-0 shadow-lg">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-uppercase text-light">Alertes magasin</h6>
+                            <h2 class="mb-0">{{ stats.alertes_magasin }}</h2>
+                            <small class="text-light">
+                                <i class="fas fa-exclamation-triangle me-1"></i>
+                                nécessitent attention
+                            </small>
+                        </div>
+                        <div class="icon-shape bg-white bg-opacity-20 rounded-circle p-3">
+                            <i class="fas fa-exclamation-triangle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphiques et activités -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h6 class="mb-0 fw-bold">
+                        <i class="fas fa-chart-line me-2 text-primary"></i>
+                        Évolution des ventes
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="salesChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h6 class="mb-0 fw-bold">
+                        <i class="fas fa-chart-pie me-2 text-success"></i>
+                        Répartition des services
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="servicesChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activités récentes -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h6 class="mb-0 fw-bold">
+                        <i class="fas fa-history me-2 text-warning"></i>
+                        Commandes récentes
+                        <span class="badge bg-primary ms-2">{{ commandes_recentes|length }}</span>
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if commandes_recentes %}
+                    <div class="list-group list-group-flush">
+                        {% for commande in commandes_recentes %}
+                        <div class="list-group-item px-0 hover-lift">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-shape bg-primary bg-opacity-10 rounded-circle p-2 me-3">
+                                        <i class="fas fa-car text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1 fw-bold">{{ commande.reference }}</h6>
+                                        <p class="mb-1 text-muted">{{ commande.client.nom }}</p>
+                                        <small class="text-muted">
+                                            <i class="fas fa-clock me-1"></i>
+                                            {{ commande.date_heure|date:"H:i" }}
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    {% if commande.statut == 'attente' %}
+                                    <span class="badge bg-secondary bg-gradient">
+                                        <i class="fas fa-clock me-1"></i>
+                                        {{ commande.get_statut_display }}
+                                    </span>
+                                    {% elif commande.statut == 'en_cours' %}
+                                    <span class="badge bg-warning bg-gradient">
+                                        <i class="fas fa-cog fa-spin me-1"></i>
+                                        {{ commande.get_statut_display }}
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-success bg-gradient">
+                                        <i class="fas fa-check me-1"></i>
+                                        {{ commande.get_statut_display }}
+                                    </span>
+                                    {% endif %}
+                                    <div class="text-muted small mt-1">
+                                        <i class="fas fa-tag me-1"></i>
+                                        {{ commande.montant }} MRU
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-inbox text-muted mb-3" style="font-size: 3rem;"></i>
+                        <p class="text-muted">Aucune commande récente</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h6 class="mb-0 fw-bold">
+                        <i class="fas fa-user-check me-2 text-success"></i>
+                        Pointages du jour
+                        <span class="badge bg-success ms-2">{{ employes_presents|length }}</span>
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if employes_presents %}
+                    <div class="list-group list-group-flush">
+                        {% for pointage in employes_presents %}
+                        <div class="list-group-item px-0 hover-lift">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-shape bg-success bg-opacity-10 rounded-circle p-2 me-3">
+                                        <i class="fas fa-user text-success"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1 fw-bold">{{ pointage.employe.nom_complet }}</h6>
+                                        <small class="text-muted">
+                                            <i class="fas fa-briefcase me-1"></i>
+                                            {{ pointage.employe.get_role_display }}
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-success bg-gradient">
+                                        <i class="fas fa-sign-in-alt me-1"></i>
+                                        {{ pointage.heure_arrivee }}
+                                    </span>
+                                    <div class="text-muted small mt-1">
+                                        <i class="fas fa-check-circle me-1"></i>
+                                        Présent
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-user-clock text-muted mb-3" style="font-size: 3rem;"></i>
+                        <p class="text-muted">Aucun pointage aujourd'hui</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transactions récentes -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0 fw-bold">
+                            <i class="fas fa-receipt me-2 text-info"></i>
+                            Transactions récentes
+                            <span class="badge bg-info ms-2">{{ transactions_recentes|length }}</span>
+                        </h6>
+                        <a href="#" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-eye me-1"></i>
+                            Voir tout
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if transactions_recentes %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="fw-bold">
+                                        <i class="fas fa-hashtag me-1"></i>Référence
+                                    </th>
+                                    <th class="fw-bold">
+                                        <i class="fas fa-user me-1"></i>Client
+                                    </th>
+                                    <th class="fw-bold">
+                                        <i class="fas fa-tag me-1"></i>Libellé
+                                    </th>
+                                    <th class="fw-bold">
+                                        <i class="fas fa-money-bill me-1"></i>Montant
+                                    </th>
+                                    <th class="fw-bold">
+                                        <i class="fas fa-credit-card me-1"></i>Mode
+                                    </th>
+                                    <th class="fw-bold">
+                                        <i class="fas fa-info-circle me-1"></i>Statut
+                                    </th>
+                                    <th class="fw-bold">
+                                        <i class="fas fa-clock me-1"></i>Heure
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for transaction in transactions_recentes %}
+                                <tr class="hover-lift">
+                                    <td>
+                                        <span class="badge bg-primary">{{ transaction.reference }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="icon-shape bg-info bg-opacity-10 rounded-circle p-1 me-2">
+                                                <i class="fas fa-user text-info small"></i>
+                                            </div>
+                                            {{ transaction.client.nom }}
+                                        </div>
+                                    </td>
+                                    <td>{{ transaction.libelle_service }}</td>
+                                    <td>
+                                        <span class="fw-bold text-success">{{ transaction.montant }} MRU</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark">
+                                            {{ transaction.get_mode_paiement_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if transaction.get_statut_display == 'Complétée' %}
+                                        <span class="badge bg-success bg-gradient">
+                                            <i class="fas fa-check me-1"></i>
+                                            {{ transaction.get_statut_display }}
+                                        </span>
+                                        {% else %}
+                                        <span class="badge bg-warning bg-gradient">
+                                            <i class="fas fa-clock me-1"></i>
+                                            {{ transaction.get_statut_display }}
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">{{ transaction.date_heure|date:"H:i" }}</small>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-receipt text-muted mb-3" style="font-size: 3rem;"></i>
+                        <p class="text-muted">Aucune transaction récente</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Graphique des ventes
+    const salesCtx = document.getElementById('salesChart').getContext('2d');
+    new Chart(salesCtx, {
+        type: 'line',
+        data: {
+            labels: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
+            datasets: [{
+                label: 'Ventes',
+                data: [12000, 19000, 15000, 25000, 22000, 30000, 28000],
+                borderColor: '#667eea',
+                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return value + ' MRU';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Graphique des services
+    const servicesCtx = document.getElementById('servicesChart').getContext('2d');
+    new Chart(servicesCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Lavage Auto', 'Lavage Domicile', 'Lavage Magasin'],
+            datasets: [{
+                data: [45, 30, 25],
+                backgroundColor: [
+                    '#667eea',
+                    '#43e97b',
+                    '#f093fb'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+});
+</script>
+
+<style>
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+.bg-gradient-success {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+.bg-gradient-warning {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+.bg-gradient-info {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+.icon-shape {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.hover-lift {
+    transition: transform 0.2s ease-in-out;
+}
+.hover-lift:hover {
+    transform: translateY(-2px);
+}
+</style>
+{% endblock %}

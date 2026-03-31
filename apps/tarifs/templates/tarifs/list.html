@@ -1,0 +1,141 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Tarifs - CleanManager{% endblock %}
+
+{% block page_title %}
+Gestion des Tarifs
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tags me-2"></i>
+                        Tarifs
+                    </h5>
+                    <div>
+                        <a href="#" class="btn btn-light btn-sm me-2">
+                            <i class="fas fa-plus me-2"></i>
+                            Prestation Auto
+                        </a>
+                        <a href="#" class="btn btn-light btn-sm">
+                            <i class="fas fa-plus me-2"></i>
+                            Type Meuble
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Onglets -->
+                    <ul class="nav nav-tabs" id="tarifTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="prestations-tab" data-bs-toggle="tab" data-bs-target="#prestations" type="button" role="tab">
+                                <i class="fas fa-car me-2"></i>
+                                Prestations Auto
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tarifs-meuble-tab" data-bs-toggle="tab" data-bs-target="#tarifs-meuble" type="button" role="tab">
+                                <i class="fas fa-couch me-2"></i>
+                                Tarifs Meuble
+                            </button>
+                        </li>
+                    </ul>
+
+                    <!-- Contenu des onglets -->
+                    <div class="tab-content" id="tarifTabContent">
+                        <!-- Prestations Auto -->
+                        <div class="tab-pane fade show active" id="prestations" role="tabpanel">
+                            <div class="table-responsive mt-3">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Nom</th>
+                                            <th>Prix</th>
+                                            <th>Durée (min)</th>
+                                            <th>Statut</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for prestation in prestations_auto %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ prestation.nom }}</strong>
+                                            </td>
+                                            <td>{{ prestation.prix }} MRU</td>
+                                            <td>{{ prestation.duree_min }}</td>
+                                            <td>
+                                                {% if prestation.actif %}
+                                                    <span class="badge bg-success">Actif</span>
+                                                {% else %}
+                                                    <span class="badge bg-danger">Inactif</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    <a href="#" class="btn btn-outline-primary" title="Modifier">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                    <a href="#" class="btn btn-outline-danger" title="Supprimer">
+                                                        <i class="fas fa-trash"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="5" class="text-center text-muted">
+                                                Aucune prestation auto trouvée
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Tarifs Meuble -->
+                        <div class="tab-pane fade" id="tarifs-meuble" role="tabpanel">
+                            <div class="mt-3">
+                                {% if tarifs_meuble %}
+                                    <h6>Tarifs meubles disponibles: {{ tarifs_meuble|length }}</h6>
+                                    <div class="table-responsive">
+                                        <table class="table table-sm">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>Type de meuble</th>
+                                                    <th>Prestation</th>
+                                                    <th>Prix (MRU/m²)</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for tarif in tarifs_meuble %}
+                                                <tr>
+                                                    <td>{{ tarif.type_meuble.nom }}</td>
+                                                    <td>{{ tarif.prestation.nom }}</td>
+                                                    <td>{{ tarif.prix_m2 }}</td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                {% else %}
+                                    <div class="text-center py-5">
+                                        <i class="fas fa-tags text-muted" style="font-size: 4rem;"></i>
+                                        <h5 class="mt-3 text-muted">Aucun tarif trouvé</h5>
+                                        <p class="text-muted">Commencez par ajouter des types de meubles et des prestations.</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Détails Client - CleanManager{% endblock %}
+
+{% block page_title %}
+Détails du Client
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-user text-white" style="font-size: 2rem;"></i>
+                    </div>
+                    
+                    <h5>{{ client.nom }}</h5>
+                    <p class="text-muted">{{ client.get_fidelity_display|default:"Bronze" }}</p>
+                    
+                    <div class="mb-3">
+                        <span class="badge bg-secondary">{{ client.get_fidelity_display|default:"Bronze" }}</span>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'clients:update' client.id %}" class="btn btn-warning">
+                            <i class="fas fa-user-edit me-2"></i>
+                            Modifier les informations
+                        </a>
+                        <a href="{% url 'clients:delete' client.id %}" class="btn btn-danger">
+                            <i class="fas fa-user-times me-2"></i>
+                            Supprimer le client
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Informations de contact -->
+            <div class="card shadow-sm mt-3">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-phone me-2"></i>
+                        Contact
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2"><strong>Téléphone:</strong> {{ client.telephone }}</p>
+                    {% if client.whatsapp %}
+                    <p class="mb-2">
+                        <strong>WhatsApp:</strong> 
+                        <span class="text-success">
+                            <i class="fab fa-whatsapp"></i> Disponible
+                        </span>
+                    </p>
+                    {% endif %}
+                    <p class="mb-0"><strong>Email:</strong> {{ client.email|default:"Non renseigné" }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <!-- Informations générales -->
+            <div class="card shadow-sm mb-3">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-user me-2"></i>
+                        Informations Générales
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>ID Client:</strong> {{ client.id }}</p>
+                            <p><strong>Date d'inscription:</strong> {{ client.created_at|date:"d/m/Y H:i" }}</p>
+                            <p><strong>Niveau de fidélité:</strong> {{ client.get_fidelity_display|default:"Bronze" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Adresse:</strong> {{ client.adresse|default:"Non renseignée" }}</p>
+                            <p><strong>Statut:</strong> <span class="badge bg-success">Actif</span></p>
+                            <p><strong>Commandes totales:</strong> <span class="badge bg-info">0</span></p>
+                        </div>
+                    </div>
+                    {% if client.notes %}
+                    <div class="mt-3">
+                        <p><strong>Notes:</strong></p>
+                        <p class="text-muted">{{ client.notes }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Historique des commandes -->
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-history me-2"></i>
+                        Historique des Commandes
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Service</th>
+                                    <th>Montant</th>
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">
+                                        Aucune commande trouvée
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

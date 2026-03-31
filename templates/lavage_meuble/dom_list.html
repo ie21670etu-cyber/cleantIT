@@ -1,0 +1,370 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Commandes Domicile - CleanManager{% endblock %}
+
+{% block page_title %}
+<div class="d-flex justify-content-between align-items-center">
+    <div>
+        <h4 class="mb-0">
+            <i class="fas fa-home me-2 text-primary"></i>
+            Commandes Domicile
+        </h4>
+        <small class="text-muted">Gestion des commandes de lavage à domicile</small>
+    </div>
+    <a href="{% url 'lavage_meuble:dom_create' %}" class="btn btn-primary btn-lg">
+        <i class="fas fa-plus-circle me-2"></i>
+        Nouvelle Commande
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Statistiques Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-gradient-primary text-white border-0 shadow-lg">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-uppercase text-light">Total</h6>
+                            <h2 class="mb-0">{{ stats.total }}</h2>
+                        </div>
+                        <div class="icon-shape bg-white bg-opacity-20 rounded-circle p-3">
+                            <i class="fas fa-list-alt fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-gradient-warning text-white border-0 shadow-lg">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-uppercase text-light">En cours</h6>
+                            <h2 class="mb-0">{{ stats.en_cours }}</h2>
+                        </div>
+                        <div class="icon-shape bg-white bg-opacity-20 rounded-circle p-3">
+                            <i class="fas fa-cog fa-spin fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-gradient-success text-white border-0 shadow-lg">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-uppercase text-light">Terminées</h6>
+                            <h2 class="mb-0">{{ stats.terminees }}</h2>
+                        </div>
+                        <div class="icon-shape bg-white bg-opacity-20 rounded-circle p-3">
+                            <i class="fas fa-check-circle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-gradient-info text-white border-0 shadow-lg">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title text-uppercase text-light">Chiffre d'affaires</h6>
+                            <h2 class="mb-0">{{ stats.chiffre_affaires }} MRU</h2>
+                        </div>
+                        <div class="icon-shape bg-white bg-opacity-20 rounded-circle p-3">
+                            <i class="fas fa-chart-line fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Filtres -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <form method="get" class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-search me-1"></i>Recherche
+                            </label>
+                            <input type="text" name="search" class="form-control form-control-lg" 
+                                   placeholder="Référence, client, adresse..." value="{{ request.GET.search }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-filter me-1"></i>Statut
+                            </label>
+                            <select name="statut" class="form-select form-select-lg">
+                                <option value="">Tous les statuts</option>
+                                {% for statut_value, statut_label in statuts %}
+                                <option value="{{ statut_value }}" {% if request.GET.statut == statut_value %}selected{% endif %}>
+                                    {{ statut_label }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-calendar me-1"></i>Date
+                            </label>
+                            <input type="date" name="date" class="form-control form-control-lg" value="{{ request.GET.date }}">
+                        </div>
+                        <div class="col-md-3">
+                            <div class="btn-group w-100">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-search me-2"></i>Filtrer
+                                </button>
+                                <a href="{% url 'lavage_meuble:dom_list' %}" class="btn btn-outline-secondary btn-lg">
+                                    <i class="fas fa-times me-2"></i>Effacer
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Liste des commandes -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h6 class="mb-0 fw-bold">
+                        <i class="fas fa-list me-2 text-primary"></i>
+                        Liste des Commandes Domicile
+                        {% if commandes %}
+                        <span class="badge bg-primary ms-2">{{ commandes|length }}</span>
+                        {% endif %}
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if commandes %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="fw-bold">
+                                        <i class="fas fa-hashtag me-1"></i>Référence
+                                    </th>
+                                    <th class="fw-bold">
+                                        <i class="fas fa-user me-1"></i>Client
+                                    </th>
+                                    <th class="fw-bold">
+                                        <i class="fas fa-home me-1"></i>Adresse
+                                    </th>
+                                    <th class="fw-bold">
+                                        <i class="fas fa-couch me-1"></i>Articles
+                                    </th>
+                                    <th class="fw-bold">
+                                        <i class="fas fa-clock me-1"></i>Date/Heure
+                                    </th>
+                                    <th class="fw-bold">
+                                        <i class="fas fa-money-bill me-1"></i>Montant
+                                    </th>
+                                    <th class="fw-bold">
+                                        <i class="fas fa-info-circle me-1"></i>Statut
+                                    </th>
+                                    <th class="fw-bold text-center">
+                                        <i class="fas fa-cogs me-1"></i>Actions
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for commande in commandes %}
+                                <tr class="hover-lift">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="icon-shape bg-primary bg-opacity-10 rounded-circle p-2 me-2">
+                                                <i class="fas fa-hashtag text-primary"></i>
+                                            </div>
+                                            <div>
+                                                <strong class="text-primary">{{ commande.reference }}</strong>
+                                                <br>
+                                                <small class="text-muted">
+                                                    <i class="fas fa-calendar-alt me-1"></i>
+                                                    {{ commande.created_at|date:"d/m/Y H:i" }}
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="icon-shape bg-success bg-opacity-10 rounded-circle p-2 me-2">
+                                                <i class="fas fa-user text-success"></i>
+                                            </div>
+                                            <div>
+                                                <strong>{{ commande.client.nom }}</strong>
+                                                <br>
+                                                <small class="text-muted">{{ commande.client.telephone }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="icon-shape bg-info bg-opacity-10 rounded-circle p-2 me-2">
+                                                <i class="fas fa-home text-info"></i>
+                                            </div>
+                                            <div>
+                                                <strong>{{ commande.adresse|truncatechars:30 }}</strong>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark">
+                                            <i class="fas fa-couch me-1"></i>
+                                            {{ commande.articles.count }} article{{ commande.articles.count|pluralize }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-clock text-muted me-2"></i>
+                                            <div>
+                                                <strong>{{ commande.date_heure|date:"d/m/Y" }}</strong>
+                                                <br>
+                                                <small class="text-muted">{{ commande.date_heure|date:"H:i" }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="icon-shape bg-warning bg-opacity-10 rounded-circle p-2 me-2">
+                                                <i class="fas fa-money-bill text-warning"></i>
+                                            </div>
+                                            <strong class="text-primary">{{ commande.montant_total }} MRU</strong>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if commande.statut == 'planifie' %}
+                                        <span class="badge bg-secondary bg-gradient">
+                                            <i class="fas fa-calendar me-1"></i>
+                                            {{ commande.get_statut_display }}
+                                        </span>
+                                        {% elif commande.statut == 'en_cours' %}
+                                        <span class="badge bg-warning bg-gradient">
+                                            <i class="fas fa-cog me-1"></i>
+                                            {{ commande.get_statut_display }}
+                                        </span>
+                                        {% else %}
+                                        <span class="badge bg-success bg-gradient">
+                                            <i class="fas fa-check me-1"></i>
+                                            {{ commande.get_statut_display }}
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{% url 'lavage_meuble:dom_detail' commande.pk %}" 
+                                               class="btn btn-sm btn-primary rounded-pill" title="Voir">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            {% if commande.statut != 'termine' %}
+                                            <a href="{% url 'lavage_meuble:dom_statut' commande.pk %}" 
+                                               class="btn btn-sm btn-warning rounded-pill" title="Changer statut">
+                                                <i class="fas fa-exchange-alt"></i>
+                                            </a>
+                                            {% endif %}
+                                            {% if commande.statut == 'termine' %}
+                                            <a href="{% url 'lavage_meuble:dom_recu' commande.pk %}" 
+                                               class="btn btn-sm btn-info rounded-pill" title="Reçu">
+                                                <i class="fas fa-receipt"></i>
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    {% if is_paginated %}
+                    <nav aria-label="Page navigation" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.statut %}&statut={{ request.GET.statut }}{% endif %}">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                            </li>
+                            {% endif %}
+                            
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.statut %}&statut={{ request.GET.statut }}{% endif %}">{{ num }}</a>
+                                </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.statut %}&statut={{ request.GET.statut }}{% endif %}">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                    
+                    {% else %}
+                    <div class="text-center py-5">
+                        <div class="icon-shape bg-gray-100 rounded-circle p-4 d-inline-block mb-3">
+                            <i class="fas fa-home text-gray-400" style="font-size: 3rem;"></i>
+                        </div>
+                        <h5 class="text-gray-600">Aucune commande trouvée</h5>
+                        <p class="text-gray-500 mb-4">Commencez par créer une nouvelle commande domicile.</p>
+                        <a href="{% url 'lavage_meuble:dom_create' %}" class="btn btn-primary btn-lg rounded-pill">
+                            <i class="fas fa-plus-circle me-2"></i>
+                            Créer une commande
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+.bg-gradient-warning {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+.bg-gradient-success {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+.bg-gradient-info {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+.icon-shape {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.hover-lift {
+    transition: transform 0.2s ease-in-out;
+}
+.hover-lift:hover {
+    transform: translateY(-2px);
+}
+</style>
+{% endblock %}

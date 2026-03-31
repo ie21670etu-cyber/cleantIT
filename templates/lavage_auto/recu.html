@@ -1,0 +1,244 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Reçu Commande {{ commande.reference }} - CleanManager{% endblock %}
+
+{% block page_title %}
+<div class="d-flex justify-content-between align-items-center">
+    <div>
+        <h4 class="mb-0">
+            <i class="fas fa-receipt me-2 text-success"></i>
+            Reçu Commande #{{ commande.reference }}
+        </h4>
+        <small class="text-muted">Document de paiement</small>
+    </div>
+    <div class="btn-group">
+        <button onclick="window.print()" class="btn btn-success">
+            <i class="fas fa-print me-2"></i>
+            Imprimer
+        </button>
+        <a href="{% url 'lavage_auto:detail' commande.pk %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>
+            Retour au détail
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-lg" id="recu-print">
+                <div class="card-header bg-gradient-success text-white text-center">
+                    <div class="py-3">
+                        <h3 class="mb-0">
+                            <i class="fas fa-receipt me-2"></i>
+                            CLEANMANAGER
+                        </h3>
+                        <h5 class="mb-0">REÇU DE PAIEMENT</h5>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- En-tête -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="icon-shape bg-success bg-opacity-10 rounded-circle p-2 me-3">
+                                    <i class="fas fa-user text-success"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0 text-muted">Informations Client</h6>
+                                    <h5 class="mb-0">{{ commande.client.nom }}</h5>
+                                    <p class="mb-0 text-muted">{{ commande.client.telephone }}</p>
+                                    {% if commande.client.adresse %}
+                                    <p class="mb-0 text-muted small">{{ commande.client.adresse }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <div class="d-flex align-items-center justify-content-end mb-3">
+                                <div>
+                                    <h6 class="mb-0 text-muted">Détails Reçu</h6>
+                                    <p class="mb-0"><strong>Référence :</strong> <span class="text-primary">{{ commande.reference }}</span></p>
+                                    <p class="mb-0"><strong>Date :</strong> {{ commande.date_heure|date:"d/m/Y H:i" }}</p>
+                                    <p class="mb-0">
+                                        <strong>Statut :</strong> 
+                                        <span class="badge bg-success">{{ commande.get_statut_display }}</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Détails du service -->
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <h6 class="mb-3 fw-bold">
+                                <i class="fas fa-tools me-2 text-warning"></i>
+                                Détails du Service
+                            </h6>
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="fw-bold">
+                                                <i class="fas fa-car me-1"></i>Véhicule
+                                            </th>
+                                            <th class="fw-bold">
+                                                <i class="fas fa-id-card me-1"></i>Plaque
+                                            </th>
+                                            <th class="fw-bold">
+                                                <i class="fas fa-tools me-1"></i>Prestation
+                                            </th>
+                                            <th class="fw-bold text-end">
+                                                <i class="fas fa-tag me-1"></i>Prix
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>{{ commande.vehicule }}</td>
+                                            <td>{{ commande.plaque }}</td>
+                                            <td>
+                                                <span class="badge bg-warning bg-gradient">{{ commande.prestation.nom }}</span>
+                                            </td>
+                                            <td class="text-end fw-bold text-primary">{{ commande.prestation.prix }} MRU</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Paiement -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="mb-3 fw-bold">
+                                <i class="fas fa-credit-card me-2 text-info"></i>
+                                Mode de Paiement
+                            </h6>
+                            <div class="d-flex align-items-center">
+                                <div class="icon-shape bg-info bg-opacity-10 rounded-circle p-2 me-3">
+                                    <i class="fas fa-credit-card text-info"></i>
+                                </div>
+                                <div>
+                                    <h5 class="mb-0">{{ commande.get_mode_paiement_display }}</h5>
+                                    {% if commande.notes %}
+                                    <p class="mb-0 text-muted small">{{ commande.notes }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="mb-3 fw-bold">
+                                <i class="fas fa-money-bill me-2 text-success"></i>
+                                Total
+                            </h6>
+                            <div class="text-center">
+                                <h2 class="text-success mb-0">{{ commande.montant }} MRU</h2>
+                                <small class="text-muted">Montant total</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Pied de page -->
+                    <div class="row">
+                        <div class="col-md-12">
+                            <hr>
+                            <div class="text-center">
+                                <div class="mb-3">
+                                    <i class="fas fa-check-circle text-success" style="font-size: 3rem;"></i>
+                                </div>
+                                <h5 class="mb-2 text-success">
+                                    <i class="fas fa-check me-2"></i>
+                                    Paiement confirmé
+                                </h5>
+                                <p class="mb-1 text-muted">Merci de votre confiance !</p>
+                                <p class="mb-0 text-muted small">CleanManager - Votre partenaire de propreté</p>
+                                {% if commande.agence %}
+                                <p class="mb-0 text-muted small mt-2">
+                                    <i class="fas fa-map-marker-alt me-1"></i>
+                                    Agence : {{ commande.agence.nom }}
+                                </p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Actions -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-body text-center">
+                    <button onclick="window.print()" class="btn btn-success btn-lg me-2">
+                        <i class="fas fa-print me-2"></i>
+                        Imprimer le reçu
+                    </button>
+                    <a href="{% url 'lavage_auto:detail' commande.pk %}" class="btn btn-outline-secondary btn-lg me-2">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Retour au détail
+                    </a>
+                    <a href="{% url 'lavage_auto:list' %}" class="btn btn-outline-info btn-lg">
+                        <i class="fas fa-list me-2"></i>
+                        Liste des commandes
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-gradient-success {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+.icon-shape {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    #recu-print, #recu-print * {
+        visibility: visible;
+    }
+    #recu-print {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+    .no-print {
+        display: none !important;
+    }
+    
+    /* Styles d'impression optimisés */
+    .card {
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+    }
+    .bg-gradient-success {
+        background: #28a745 !important;
+        color: white !important;
+    }
+    .text-success {
+        color: #28a745 !important;
+    }
+    .text-primary {
+        color: #007bff !important;
+    }
+    .badge {
+        border: 1px solid #000 !important;
+    }
+}
+</style>
+{% endblock %}

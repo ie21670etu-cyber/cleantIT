@@ -1,0 +1,68 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Supprimer Employé - CleanManager{% endblock %}
+
+{% block page_title %}
+Supprimer un Employé
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Confirmation de Suppression
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-user-slash text-danger" style="font-size: 4rem;"></i>
+                        <h5 class="mt-3">Voulez-vous vraiment supprimer cet employé ?</h5>
+                        <p class="text-muted">Cette action est irréversible</p>
+                    </div>
+                    
+                    <div class="card bg-light mb-4">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4 text-center">
+                                    {% if employe.photo %}
+                                        <img src="{{ employe.photo.url }}" alt="{{ employe.nom_complet }}" class="rounded-circle" width="80" height="80">
+                                    {% else %}
+                                        <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center mx-auto" style="width: 80px; height: 80px;">
+                                            <i class="fas fa-user text-white"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-8">
+                                    <h6>{{ employe.nom_complet }}</h6>
+                                    <p class="mb-1"><strong>Matricule:</strong> {{ employe.matricule }}</p>
+                                    <p class="mb-1"><strong>Rôle:</strong> {{ employe.get_role_display }}</p>
+                                    <p class="mb-0"><strong>Téléphone:</strong> {{ employe.telephone }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'employes:detail' employe.id %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Annuler
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash me-2"></i>
+                                Confirmer la suppression
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Nouvelle Transaction - CleanManager{% endblock %}
+
+{% block page_title %}
+{% if transaction_type == 'recette' %}Nouvelle Recette{% else %}Nouvelle Dépense{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header {% if transaction_type == 'recette' %}bg-success text-white{% else %}bg-danger text-white{% endif %}">
+                    <h5 class="mb-0">
+                        <i class="fas fa-{% if transaction_type == 'recette' %}plus{% else %}minus{% endif %} me-2"></i>
+                        {% if transaction_type == 'recette' %}Ajouter une Recette{% else %}Ajouter une Dépense{% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="id_montant" class="form-label">Montant (MRU) *</label>
+                                <input type="number" name="montant" id="id_montant" class="form-control" step="0.01" min="0" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_mode_paiement" class="form-label">Mode de paiement *</label>
+                                <select name="mode_paiement" id="id_mode_paiement" class="form-select" required>
+                                    <option value="">Choisir...</option>
+                                    {% for value, label in form.fields.mode_paiement.choices %}
+                                        <option value="{{ value }}">{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label for="id_libelle_service" class="form-label">Libellé service *</label>
+                                <input type="text" name="libelle_service" id="id_libelle_service" class="form-control" placeholder="Description du service" required>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="id_client" class="form-label">Client</label>
+                                <select name="client" id="id_client" class="form-select">
+                                    <option value="">-- Sans client --</option>
+                                    {% for client in clients %}
+                                        <option value="{{ client.id }}">{{ client.nom }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_type_transaction" class="form-label">Type de transaction</label>
+                                <select name="type_transaction" id="id_type_transaction" class="form-select">
+                                    {% for value, label in form.fields.type_transaction.choices %}
+                                        <option value="{{ value }}" {% if form.initial.type_transaction == value %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="id_statut" class="form-label">Statut</label>
+                                <select name="statut" id="id_statut" class="form-select">
+                                    {% for value, label in form.fields.statut.choices %}
+                                        <option value="{{ value }}" {% if form.initial.statut == value %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{% url 'caisse:index' %}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-arrow-left me-2"></i>
+                                        Retour à la caisse
+                                    </a>
+                                    <button type="submit" class="btn {% if transaction_type == 'recette' %}btn-success{% else %}btn-danger{% endif %}">
+                                        <i class="fas fa-save me-2"></i>
+                                        Enregistrer la transaction
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Aide
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <h6>Champs obligatoires</h6>
+                    <ul class="small">
+                        <li>Montant</li>
+                        <li>Mode de paiement</li>
+                        <li>Description</li>
+                    </ul>
+                    
+                    <h6 class="mt-3">Montants fréquents</h6>
+                    <div class="d-grid gap-1">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="setMontant(500)">500 MRU</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="setMontant(1000)">1 000 MRU</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="setMontant(2000)">2 000 MRU</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="setMontant(5000)">5 000 MRU</button>
+                    </div>
+                    
+                    <h6 class="mt-3">Conseils</h6>
+                    <ul class="small">
+                        <li>Soyez précis dans la description</li>
+                        <li>Gardez les factures pour référence</li>
+                        <li>Vérifiez le montant avant validation</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function setMontant(montant) {
+    document.getElementById('id_montant').value = montant;
+}
+</script>
+{% endblock %}
