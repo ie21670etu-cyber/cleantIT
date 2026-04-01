@@ -16,4 +16,6 @@ urlpatterns = [
     path('magasin/<int:pk>/ticket/', views.MagasinTicketView.as_view(), name='mag_ticket'),
     path('magasin/<int:pk>/recu/', views.MagasinRecuView.as_view(), name='mag_recu'),
     path('magasin/<int:pk>/solde/', views.MagasinSoldeView.as_view(), name='mag_solde'),
+    # API endpoints
+    path('api/prestations-meuble/<int:type_meuble_id>/', views.PrestationsMeubleAPIView.as_view(), name='api_prestations_meuble'),
 ]

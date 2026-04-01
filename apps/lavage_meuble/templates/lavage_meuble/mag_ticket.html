@@ -1,0 +1,210 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Ticket {{ ticket.reference }} - CleanManager{% endblock %}
+
+{% block page_title %}
+Ticket {{ ticket.reference }}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- Ticket Preview -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-ticket-alt me-2"></i>
+                        Ticket de Dépôt
+                    </h5>
+                    <div>
+                        <button onclick="window.print()" class="btn btn-light btn-sm">
+                            <i class="fas fa-print me-2"></i>
+                            Imprimer
+                        </button>
+                        <button onclick="window.close()" class="btn btn-outline-light btn-sm">
+                            <i class="fas fa-times me-2"></i>
+                            Fermer
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Ticket Content -->
+                    <div id="ticket-content" class="border border-3 border-dark p-4 bg-white" style="max-width: 400px; margin: 0 auto; font-family: 'Courier New', monospace;">
+                        <!-- Header -->
+                        <div class="text-center mb-4">
+                            <h4 class="fw-bold mb-2">CLEAN MANAGER</h4>
+                            <h5 class="fw-bold mb-1">TICKET DE DÉPÔT</h5>
+                            <div class="border-bottom border-2 border-dark mb-2"></div>
+                        </div>
+                        
+                        <!-- Reference -->
+                        <div class="mb-3">
+                            <strong>Référence :</strong><br>
+                            <span style="font-size: 18px; font-weight: bold;">{{ ticket.reference }}</span>
+                        </div>
+                        
+                        <!-- Client -->
+                        <div class="mb-3">
+                            <strong>Client :</strong><br>
+                            {{ ticket.client.nom }}<br>
+                            {{ ticket.client.telephone }}
+                        </div>
+                        
+                        <!-- Dates -->
+                        <div class="mb-3">
+                            <strong>Dates :</strong><br>
+                            Dépôt : {{ ticket.date_depot|date:"d/m/Y" }}<br>
+                            Retrait prévu : {{ ticket.date_prevue|date:"d/m/Y" }}
+                        </div>
+                        
+                        <!-- Separator -->
+                        <div class="border-bottom border-1 border-dashed my-3"></div>
+                        
+                        <!-- Articles -->
+                        <div class="mb-3">
+                            <strong>Articles :</strong><br>
+                            {% for article in ticket.articles %}
+                            {{ for loop.counter }}. {{ article.description }}<br>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Separator -->
+                        <div class="border-bottom border-1 border-dashed my-3"></div>
+                        
+                        <!-- Paiement -->
+                        <div class="mb-3">
+                            <strong>Paiement :</strong><br>
+                            Total : {{ ticket.paiement.montant_total|floatformat:0 }} MRU<br>
+                            Avance : {{ ticket.paiement.avance|floatformat:0 }} MRU<br>
+                            <strong>Reste : {{ ticket.paiement.reste|floatformat:0 }} MRU</strong><br>
+                            Mode : {{ ticket.paiement.mode_paiement }}
+                        </div>
+                        
+                        <!-- Separator -->
+                        <div class="border-bottom border-1 border-dashed my-3"></div>
+                        
+                        <!-- Statut -->
+                        <div class="mb-3">
+                            <strong>Statut actuel :</strong><br>
+                            <span class="badge bg-warning">{{ ticket.statut }}</span>
+                        </div>
+                        
+                        <!-- Notes -->
+                        {% if ticket.notes %}
+                        <div class="mb-3">
+                            <strong>Notes :</strong><br>
+                            {{ ticket.notes|linebreaks }}
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Footer -->
+                        <div class="mt-4 text-center">
+                            <div class="border-top border-1 border-dashed pt-2">
+                                <small class="text-muted">
+                                    Merci de votre confiance !<br>
+                                    Conservez ce ticket<br>
+                                    pour le retrait de vos articles
+                                </small>
+                            </div>
+                            <div class="mt-2">
+                                <small class="text-muted">
+                                    {{ "now"|date:"d/m/Y H:i" }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Actions -->
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'lavage_meuble:mag_detail' commande.pk %}" class="btn btn-outline-primary">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Retour au détail
+                        </a>
+                        <div>
+                            <button onclick="window.print()" class="btn btn-success me-2">
+                                <i class="fas fa-print me-2"></i>
+                                Imprimer
+                            </button>
+                            <button onclick="window.close()" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>
+                                Fermer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Print styles */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    
+    #ticket-content, #ticket-content * {
+        visibility: visible;
+    }
+    
+    #ticket-content {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 100%;
+        max-width: 400px;
+        margin: 0;
+        padding: 20px;
+        box-shadow: none;
+        border: none;
+    }
+    
+    .card, .card-header, .card-body, .btn, .d-flex {
+        display: none !important;
+    }
+}
+
+/* Screen styles */
+#ticket-content {
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.border-dashed {
+    border-style: dashed !important;
+}
+
+.badge {
+    font-size: 12px;
+    padding: 4px 8px;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-print option
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('print') === '1') {
+        setTimeout(() => {
+            window.print();
+        }, 500);
+    }
+    
+    // Close after print
+    window.addEventListener('afterprint', function() {
+        if (urlParams.get('close') === '1') {
+            window.close();
+        }
+    });
+});
+</script>
+{% endblock %}

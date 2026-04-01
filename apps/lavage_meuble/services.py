@@ -148,82 +148,103 @@ class CommandeMagasinService:
     @staticmethod
     def creer_commande(data, articles_data, utilisateur=None):
         """Crée une nouvelle commande magasin"""
-        # Récupérer ou créer le client
-        client, created = ClientService.get_or_create_client(
-            data['telephone'],
-            defaults={'nom': data.get('nom', '')}
-        )
+        print(f"SERVICE - Articles data reçus: {articles_data}")
+        print(f"SERVICE - Form data: {data}")
         
-        # Créer la commande
-        commande_data = {
-            'client': client,
-            'date_depot': data['date_depot'],
-            'date_prevue': data['date_prevue'],
-            'mode_paiement': data.get('mode_paiement', 'especes'),
-            'notes': data.get('notes', ''),
-            'avance': data.get('avance', 0)
-        }
-        
-        commande = CommandeMagasinRepository.create(commande_data)
-        
-        # Créer les articles
-        total_articles = 0
-        for article_data in articles_data:
-            article_data['prix_m2'] = TarifMeubleService.get_prix_m2(
-                article_data['type_meuble_id'],
-                article_data['prestation_id']
+        try:
+            # Récupérer ou créer le client
+            client, created = ClientService.get_or_create_client(
+                data['telephone'],
+                defaults={'nom': data.get('nom', '')}
             )
-            article = ArticleMeubleRepository.create_for_commande_magasin(
-                commande, [article_data]
-            )[0]
-            total_articles += article.sous_total
-        
-        # Mettre à jour le montant total
-        commande.montant_total = total_articles
-        commande.save()
-        
-        # Créer les transactions
-        if commande.avance > 0:
-            # Transaction pour l'avance
-            TransactionRepository.create({
-                'reference': commande.reference,
-                'type_transaction': 'avance',
-                'client': client,
-                'libelle_service': f"Avance dépôt - {commande.reference}",
-                'montant': commande.avance,
-                'mode_paiement': commande.mode_paiement,
-                'statut': 'encaisse'
-            })
-        
-        # Transaction pour le reste (en attente)
-        reste = commande.reste_a_payer
-        if reste > 0:
-            TransactionRepository.create({
-                'reference': commande.reference,
-                'type_transaction': 'solde',
-                'client': client,
-                'libelle_service': f"Solde - {commande.reference}",
-                'montant': reste,
-                'mode_paiement': commande.mode_paiement,
-                'statut': 'en_attente'
-            })
-        
-        # Journaliser l'action
-        if utilisateur:
-            action = "Création de commande magasin"
-            if created:
-                action += " avec nouveau client"
+            print(f"SERVICE - Client: {client}, created: {created}")
             
-            JournalActionService.log_action(
-                utilisateur=utilisateur,
-                action=action,
-                module="lavage_meuble",
-                reference=commande.reference,
-                detail=f"Dépôt {commande.reference} pour {client.nom} - Retrait {commande.date_prevue}"
-            )
+            # Créer la commande
+            commande_data = {
+                'client': client,
+                'date_depot': data['date_depot'],
+                'date_prevue': data['date_prevue'],
+                'mode_paiement': data.get('mode_paiement', 'especes'),
+                'notes': data.get('notes', ''),
+                'avance': data.get('avance', 0)
+            }
+            
+            print(f"SERVICE - Commande data: {commande_data}")
+            commande = CommandeMagasinRepository.create(commande_data)
+            print(f"SERVICE - Commande créée: {commande}")
+            
+            # Créer les articles
+            total_articles = 0
+            for i, article_data in enumerate(articles_data):
+                print(f"SERVICE - Traitement article {i}: {article_data}")
+                
+                # Validation des données avant traitement
+                if not isinstance(article_data.get('longueur'), (int, float)):
+                    raise ValueError(f"Longueur invalide: {article_data.get('longueur')} (type: {type(article_data.get('longueur'))})")
+                if not isinstance(article_data.get('largeur'), (int, float)):
+                    raise ValueError(f"Largeur invalide: {article_data.get('largeur')} (type: {type(article_data.get('largeur'))})")
+                
+                article_data['prix_m2'] = TarifMeubleService.get_prix_m2(
+                    article_data['type_meuble_id'],
+                    article_data['prestation_id']
+                )
+                print(f"SERVICE - Prix m2: {article_data['prix_m2']}")
+                
+                # Créer l'article correctement
+                article_data['commande_mag'] = commande
+                article = ArticleMeubleRepository.create(article_data)
+                total_articles += article.sous_total
+                print(f"SERVICE - Article créé: {article}, sous_total: {article.sous_total}")
+            
+            # Mettre à jour le montant total
+            commande.montant_total = total_articles
+            commande.save()
+            print(f"SERVICE - Commande finale: {commande}")
+            
+            # Créer les transactions
+            if commande.avance > 0:
+                # Transaction pour l'avance
+                TransactionRepository.create({
+                    'reference': commande.reference,
+                    'type_transaction': 'avance',
+                    'client': client,
+                    'libelle_service': f"Avance dépôt - {commande.reference}",
+                    'montant': commande.avance,
+                    'mode_paiement': commande.mode_paiement,
+                    'statut': 'encaisse'
+                })
+            
+            # Transaction pour le reste (en attente)
+            reste = commande.reste_a_payer
+            if reste > 0:
+                TransactionRepository.create({
+                    'reference': commande.reference,
+                    'type_transaction': 'solde',
+                    'client': client,
+                    'libelle_service': f"Solde dépôt - {commande.reference}",
+                    'montant': reste,
+                    'mode_paiement': commande.mode_paiement,
+                    'statut': 'en_attente'
+                })
+            
+            # Journaliser l'action
+            if utilisateur:
+                JournalActionService.log_action(
+                    utilisateur=utilisateur,
+                    action="Création dépôt magasin",
+                    module="lavage_meuble",
+                    reference=commande.reference,
+                    detail=f"Création du dépôt magasin {commande.reference} pour {client.nom}"
+                )
+            
+            return commande
+            
+        except Exception as e:
+            print(f"SERVICE - Erreur: {str(e)}")
+            import traceback
+            traceback.print_exc()
+            raise
         
-        return commande
-    
     @staticmethod
     def changer_statut(pk, utilisateur=None):
         """Change le statut d'une commande magasin"""
@@ -361,8 +382,8 @@ class CommandeMagasinService:
     
     @staticmethod
     def get_commandes_today():
-        """Récupère les commandes domicile du jour"""
-        return CommandeDomicileRepository.get_today()
+        """Récupère les commandes magasin du jour"""
+        return CommandeMagasinRepository.get_today()
     
     @staticmethod
     def get_commandes_ready_today():

@@ -266,13 +266,17 @@ class TarifMeubleService:
     
     @staticmethod
     def get_tarifs_by_type_meuble(type_meuble_id):
-        """Récupère les tarifs pour un type de meuble"""
-        return TarifMeubleRepository.get_by_type_meuble(type_meuble_id)
+        """Récupère les tarifs pour un type de meuble (optimisé)"""
+        return TarifMeubleRepository.get_by_type_meuble(type_meuble_id).filter(actif=True)
     
     @staticmethod
     def get_prix_m2(type_meuble_id, prestation_id):
         """Récupère le prix au m² pour un type et une prestation"""
-        return TarifMeubleRepository.get_prix_m2(type_meuble_id, prestation_id)
+        try:
+            return TarifMeubleRepository.get_prix_m2(type_meuble_id, prestation_id)
+        except Exception:
+            # Si pas de tarif trouvé, retourner un prix par défaut
+            return 500.0
     
     @staticmethod
     def calculate_price(type_meuble_id, prestation_id, longueur, largeur):

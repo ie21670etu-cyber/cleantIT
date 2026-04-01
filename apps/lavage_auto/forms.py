@@ -6,21 +6,15 @@ from apps.tarifs.models import PrestationAutoModel
 class CommandeAutoForm(forms.ModelForm):
     class Meta:
         model = CommandeAutoModel
-        fields = ['client', 'prestation', 'vehicule', 'plaque', 'date_heure', 'mode_paiement', 'notes']
+        fields = ['client', 'prestation', 'vehicule', 'date_heure', 'mode_paiement', 'notes']
         widgets = {
             'client': forms.Select(attrs={'class': 'form-select'}),
             'prestation': forms.Select(attrs={'class': 'form-select'}),
             'vehicule': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Marque et modèle'}),
-            'plaque': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Plaque d\'immatriculation'}),
             'date_heure': forms.DateTimeInput(attrs={'class': 'form-control'}),
             'mode_paiement': forms.Select(attrs={'class': 'form-select'}),
             'notes': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Notes supplémentaires'})
         }
-    
-    def clean_plaque(self):
-        plaque = self.cleaned_data.get('plaque')
-        # Plus de validation de format - accepte n'importe quel format
-        return plaque
     
     def clean_vehicule(self):
         vehicule = self.cleaned_data.get('vehicule')
@@ -47,11 +41,6 @@ class CommandeAutoCreateForm(forms.Form):
         max_length=100,
         widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Marque et modèle'})
     )
-    plaque = forms.CharField(
-        max_length=20,
-        required=False,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Plaque d\'immatriculation (optionnel)'}),
-    )
     mode_paiement = forms.ChoiceField(
         choices=CommandeAutoModel.PAIEMENT_CHOICES,
         initial='especes',
@@ -68,7 +57,3 @@ class CommandeAutoCreateForm(forms.Form):
             raise forms.ValidationError('Le numéro doit commencer par +222')
         return telephone
     
-    def clean_plaque(self):
-        plaque = self.cleaned_data.get('plaque')
-        # Plus de validation de format - accepte n'importe quel format
-        return plaque

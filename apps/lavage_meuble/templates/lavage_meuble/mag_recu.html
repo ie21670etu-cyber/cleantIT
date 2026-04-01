@@ -1,0 +1,317 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Reçu {{ recu.reference }} - CleanManager{% endblock %}
+
+{% block page_title %}
+Reçu Final {{ recu.reference }}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <!-- Reçu Preview -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-receipt me-2"></i>
+                        Reçu Final
+                    </h5>
+                    <div>
+                        <a href="?format=pdf" class="btn btn-light btn-sm me-2">
+                            <i class="fas fa-file-pdf me-2"></i>
+                            Exporter PDF
+                        </a>
+                        <button onclick="window.print()" class="btn btn-light btn-sm">
+                            <i class="fas fa-print me-2"></i>
+                            Imprimer
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Reçu Content -->
+                    <div id="recu-content" class="border border-2 border-success p-5 bg-white">
+                        <!-- Header -->
+                        <div class="text-center mb-4">
+                            <h2 class="fw-bold mb-2 text-success">CLEAN MANAGER</h2>
+                            <h3 class="fw-bold mb-1">REÇU FINAL - DÉPÔT MAGASIN</h3>
+                            <div class="border-bottom border-2 border-success mb-2"></div>
+                            <h4 class="fw-bold text-primary">{{ recu.reference }}</h4>
+                        </div>
+                        
+                        <!-- Client Information -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <h5 class="fw-bold mb-3">Client</h5>
+                                <table class="table table-sm table-borderless">
+                                    <tr>
+                                        <td><strong>Nom :</strong></td>
+                                        <td>{{ recu.client.nom }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Téléphone :</strong></td>
+                                        <td>{{ recu.client.telephone }}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <h5 class="fw-bold mb-3">Informations</h5>
+                                <table class="table table-sm table-borderless">
+                                    <tr>
+                                        <td><strong>Date retrait :</strong></td>
+                                        <td>{{ recu.date_recupere|date:"d/m/Y H:i" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Statut :</strong></td>
+                                        <td><span class="badge bg-success">Récupéré</span></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Articles Details -->
+                        <div class="mb-4">
+                            <h5 class="fw-bold mb-3">Détail des Articles</h5>
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Type de meuble</th>
+                                            <th>Prestation</th>
+                                            <th>Dimensions</th>
+                                            <th>Surface</th>
+                                            <th>Prix/m²</th>
+                                            <th>Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for article in recu.articles %}
+                                        <tr>
+                                            <td>{{ for loop.counter }}</td>
+                                            <td>{{ article.type_meuble }}</td>
+                                            <td>{{ article.prestation }}</td>
+                                            <td>{{ article.longueur }}m × {{ article.largeur }}m</td>
+                                            <td class="text-center">{{ article.surface|floatformat:2 }} m²</td>
+                                            <td class="text-end">{{ article.prix_m2|floatformat:0 }} MRU</td>
+                                            <td class="text-end fw-bold">{{ article.sous_total|floatformat:0 }} MRU</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                    <tfoot class="table-success">
+                                        <tr>
+                                            <th colspan="6" class="text-end">Total :</th>
+                                            <th class="text-end fw-bold">{{ recu.paiement.montant_total|floatformat:0 }} MRU</th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Payment Summary -->
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <h5 class="fw-bold mb-3">Résumé du Paiement</h5>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="card border-primary">
+                                            <div class="card-body text-center">
+                                                <h6 class="text-muted">Montant Total</h6>
+                                                <h4 class="text-primary">{{ recu.paiement.montant_total|floatformat:0 }} MRU</h4>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card border-info">
+                                            <div class="card-body text-center">
+                                                <h6 class="text-muted">Avance</h6>
+                                                <h4 class="text-info">{{ recu.paiement.avance|floatformat:0 }} MRU</h4>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card border-success">
+                                            <div class="card-body text-center">
+                                                <h6 class="text-muted">Solde Payé</h6>
+                                                <h4 class="text-success">{{ recu.paiement.solde|floatformat:0 }} MRU</h4>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Payment Method -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <h5 class="fw-bold mb-3">Mode de Paiement</h5>
+                                <div class="alert alert-info">
+                                    <i class="fas fa-credit-card me-2"></i>
+                                    <strong>{{ recu.paiement.mode_paiement }}</strong>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h5 class="fw-bold mb-3">Validation</h5>
+                                <div class="alert alert-success">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    <strong>Paiement complété</strong><br>
+                                    <small>Service terminé avec succès</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Notes -->
+                        {% if recu.notes %}
+                        <div class="mb-4">
+                            <h5 class="fw-bold mb-3">Notes</h5>
+                            <div class="alert alert-light">
+                                {{ recu.notes|linebreaks }}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Footer -->
+                        <div class="text-center mt-5">
+                            <div class="border-top border-2 border-success pt-3">
+                                <h5 class="text-success mb-2">MERCI DE VOTRE CONFIANCE !</h5>
+                                <p class="text-muted mb-2">
+                                    Ce reçu certifie que tous les articles ont été récupérés<br>
+                                    et que le paiement a été complètement effectué.
+                                </p>
+                                <hr class="my-3">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <small class="text-muted">
+                                            <strong>CLEAN MANAGER</strong><br>
+                                            Service de nettoyage professionnel
+                                        </small>
+                                    </div>
+                                    <div class="col-md-6 text-end">
+                                        <small class="text-muted">
+                                            Émis le : {{ "now"|date:"d/m/Y H:i" }}<br>
+                                            Reçu n°{{ recu.reference }}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Actions -->
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'lavage_meuble:mag_detail' commande.pk %}" class="btn btn-outline-primary">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Retour au détail
+                        </a>
+                        <div>
+                            <a href="?format=pdf" class="btn btn-danger me-2">
+                                <i class="fas fa-file-pdf me-2"></i>
+                                Télécharger PDF
+                            </a>
+                            <button onclick="window.print()" class="btn btn-success">
+                                <i class="fas fa-print me-2"></i>
+                                Imprimer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Print styles */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    
+    #recu-content, #recu-content * {
+        visibility: visible;
+    }
+    
+    #recu-content {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 100%;
+        max-width: 800px;
+        margin: 0;
+        padding: 20px;
+        box-shadow: none;
+        border: none;
+    }
+    
+    .card, .card-header, .card-body, .btn, .d-flex {
+        display: none !important;
+    }
+}
+
+/* Screen styles */
+#recu-content {
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    border: 1px solid #dee2e6;
+}
+
+.table td {
+    border: 1px solid #dee2e6;
+    vertical-align: middle;
+}
+
+.badge {
+    font-size: 14px;
+    padding: 6px 12px;
+}
+
+.alert {
+    border: none;
+    border-radius: 8px;
+}
+
+.card {
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-print option
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('print') === '1') {
+        setTimeout(() => {
+            window.print();
+        }, 500);
+    }
+    
+    // Close after print if requested
+    window.addEventListener('afterprint', function() {
+        if (urlParams.get('close') === '1') {
+            window.close();
+        }
+    });
+    
+    // Add watermark effect
+    const recuContent = document.getElementById('recu-content');
+    if (recuContent) {
+        // Add subtle background pattern
+        recuContent.style.backgroundImage = 'repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(0, 128, 0, 0.05) 35px, rgba(0, 128, 0, 0.05) 70px)';
+    }
+});
+</script>
+{% endblock %}

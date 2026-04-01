@@ -55,13 +55,9 @@ Nouvelle Commande Auto
                         </div>
                         
                         <div class="row mb-3">
-                            <div class="col-md-6">
+                            <div class="col-md-12">
                                 <label for="vehicule" class="form-label">Véhicule *</label>
                                 <input type="text" name="vehicule" id="vehicule" class="form-control" placeholder="Marque et modèle" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label for="plaque" class="form-label">Plaque d'immatriculation</label>
-                                <input type="text" name="plaque" id="plaque" class="form-control" placeholder="XX XXX XX (optionnel)">
                             </div>
                         </div>
                         
@@ -120,7 +116,6 @@ Nouvelle Commande Auto
                     <h6>Informations des champs</h6>
                     <ul class="small">
                         <li><strong>Téléphone :</strong> Numéro avec indicatif</li>
-                        <li><strong>Plaque :</strong> Plaque d'immatriculation (optionnel)</li>
                         <li><strong>Véhicule :</strong> Marque + modèle</li>
                     </ul>
                     
@@ -185,8 +180,6 @@ document.addEventListener('DOMContentLoaded', function() {
             this.value = value.slice(0, 2) + ' ' + value.slice(2, 5) + ' ' + value.slice(5, 8);
         }
     });
-    
-    // Plus de formatage automatique pour la plaque
 });
 </script>
 {% endblock %}

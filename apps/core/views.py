@@ -114,7 +114,7 @@ class NouvelleCommandeView(LoginRequiredMixin, TemplateView):
                 data = {
                     'telephone': request.POST.get('telephone'),
                     'nom': request.POST.get('nom'),
-                    'prestation_id': request.POST.get('prestation_id'),
+                    'prestation': request.POST.get('prestation_id'),
                     'vehicule': request.POST.get('vehicule'),
                     'plaque': request.POST.get('plaque'),
                     'date_heure': request.POST.get('date_heure'),
@@ -181,7 +181,7 @@ class NouvelleCommandeView(LoginRequiredMixin, TemplateView):
         except Exception as e:
             messages.error(request, f'Erreur lors de la création: {str(e)}')
         
-        return redirect('commandes:nouvelle')
+        return redirect('commandes:nouvelle_commande')
 
 
 # Vues de gestion des utilisateurs

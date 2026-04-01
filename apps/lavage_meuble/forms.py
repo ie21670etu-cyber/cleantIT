@@ -112,9 +112,47 @@ class CommandeDomicileCreateForm(forms.Form):
         required=False,
         widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Notes supplémentaires'})
     )
+
+
+class CommandeMagasinCreateForm(forms.Form):
+    """Formulaire pour créer une commande magasin rapide"""
+    nom = forms.CharField(
+        max_length=100,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nom du client'})
+    )
+    telephone = forms.CharField(
+        max_length=20,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '+222 XX XXX XXX'})
+    )
+    date_depot = forms.DateField(
+        widget=forms.DateInput(attrs={'class': 'form-control'})
+    )
+    date_prevue = forms.DateField(
+        widget=forms.DateInput(attrs={'class': 'form-control'})
+    )
+    mode_paiement = forms.ChoiceField(
+        choices=CommandeMagasinModel.PAIEMENT_CHOICES,
+        initial='especes',
+        widget=forms.Select(attrs={'class': 'form-select'})
+    )
+    avance = forms.DecimalField(
+        required=False,
+        widget=forms.NumberInput(attrs={'class': 'form-control', 'min': '0', 'step': '100', 'placeholder': '0 MRU'})
+    )
+    notes = forms.CharField(
+        required=False,
+        widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Notes supplémentaires'})
+    )
     
     def clean_telephone(self):
         telephone = self.cleaned_data.get('telephone')
         if telephone and not telephone.startswith('+222'):
             raise forms.ValidationError('Le numéro doit commencer par +222')
         return telephone
+    
+    def clean_date_prevue(self):
+        date_depot = self.cleaned_data.get('date_depot')
+        date_prevue = self.cleaned_data.get('date_prevue')
+        if date_depot and date_prevue and date_prevue <= date_depot:
+            raise forms.ValidationError('La date de retrait doit être postérieure à la date de dépôt')
+        return date_prevue

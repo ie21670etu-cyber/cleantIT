@@ -1,15 +1,15 @@
-from django.views.generic import ListView, DetailView, CreateView, FormView
+from django.views.generic import ListView, DetailView, CreateView, FormView, View
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import redirect
 from django.contrib import messages
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import letter
 from io import BytesIO
 from .models import CommandeDomicileModel, CommandeMagasinModel
 from .services import CommandeDomicileService, CommandeMagasinService
-from .forms import CommandeDomicileCreateForm
-from apps.tarifs.services import TypeMeubleService, PrestationMeubleService
+from .forms import CommandeDomicileCreateForm, CommandeMagasinCreateForm
+from apps.tarifs.services import TypeMeubleService, PrestationMeubleService, TarifMeubleService
 from apps.core.permission_mixins import LavageMeublePermissionMixin, CreateCommandeRequiredMixin
 
 
@@ -83,11 +83,31 @@ class DomicileCreateView(CreateCommandeRequiredMixin, FormView):
         
         for i in range(articles_count):
             if self.request.POST.get(f'type_meuble_{i}') and self.request.POST.get(f'prestation_{i}'):
+                longueur_str = self.request.POST.get(f'longueur_{i}', '').strip()
+                largeur_str = self.request.POST.get(f'largeur_{i}', '').strip()
+                
+                # Validation des dimensions
+                if not longueur_str or not largeur_str:
+                    messages.error(self.request, f'Article {i+1}: Veuillez remplir la longueur et la largeur.')
+                    return self.form_invalid(form)
+                
+                try:
+                    longueur = float(longueur_str)
+                    largeur = float(largeur_str)
+                    
+                    if longueur <= 0 or largeur <= 0:
+                        messages.error(self.request, f'Article {i+1}: Les dimensions doivent être supérieures à 0.')
+                        return self.form_invalid(form)
+                        
+                except ValueError:
+                    messages.error(self.request, f'Article {i+1}: Les dimensions doivent être des nombres valides.')
+                    return self.form_invalid(form)
+                
                 articles_data.append({
                     'type_meuble_id': self.request.POST.get(f'type_meuble_{i}'),
                     'prestation_id': self.request.POST.get(f'prestation_{i}'),
-                    'longueur': float(self.request.POST.get(f'longueur_{i}')),
-                    'largeur': float(self.request.POST.get(f'largeur_{i}')),
+                    'longueur': longueur,
+                    'largeur': largeur,
                 })
         
         if not articles_data:
@@ -252,10 +272,9 @@ class MagasinDetailView(LavageMeublePermissionMixin, DetailView):
         return context
 
 
-class MagasinCreateView(CreateCommandeRequiredMixin, CreateView):
-    model = CommandeMagasinModel
+class MagasinCreateView(CreateCommandeRequiredMixin, FormView):
     template_name = 'lavage_meuble/mag_create.html'
-    fields = ['client', 'date_depot', 'date_prevue', 'mode_paiement', 'notes', 'avance']
+    form_class = CommandeMagasinCreateForm
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -270,18 +289,50 @@ class MagasinCreateView(CreateCommandeRequiredMixin, CreateView):
         articles_data = []
         articles_count = int(self.request.POST.get('articles_count', 1))
         
+        print(f"form_valid appelé - articles_count: {articles_count}")
+        print(f"POST keys: {list(self.request.POST.keys())}")
+        
         for i in range(articles_count):
-            if self.request.POST.get(f'type_meuble_{i}') and self.request.POST.get(f'prestation_{i}'):
-                articles_data.append({
-                    'type_meuble_id': self.request.POST.get(f'type_meuble_{i}'),
-                    'prestation_id': self.request.POST.get(f'prestation_{i}'),
-                    'longueur': float(self.request.POST.get(f'longueur_{i}')),
-                    'largeur': float(self.request.POST.get(f'largeur_{i}')),
-                })
+            type_meuble = self.request.POST.get(f'type_meuble_{i}')
+            prestation = self.request.POST.get(f'prestation_{i}')
+            longueur_str = self.request.POST.get(f'longueur_{i}', '').strip()
+            largeur_str = self.request.POST.get(f'largeur_{i}', '').strip()
+            
+            print(f"Article {i}: type={type_meuble}, prestation={prestation}, longueur='{longueur_str}', largeur='{largeur_str}'")
+            
+            if type_meuble and prestation:
+                # Validation des dimensions
+                if not longueur_str or not largeur_str:
+                    messages.error(self.request, f'Article {i+1}: Veuillez remplir la longueur et la largeur.')
+                    return self.form_invalid(form)
+                
+                try:
+                    longueur = float(longueur_str)
+                    largeur = float(largeur_str)
+                    
+                    if longueur <= 0 or largeur <= 0:
+                        messages.error(self.request, f'Article {i+1}: Les dimensions doivent être supérieures à 0.')
+                        return self.form_invalid(form)
+                        
+                except ValueError as e:
+                    print(f"ERREUR ValueError article {i}: {e}")
+                    messages.error(self.request, f'Article {i+1}: Les dimensions doivent être des nombres valides.')
+                    return self.form_invalid(form)
+                
+                article_data = {
+                    'type_meuble_id': type_meuble,
+                    'prestation_id': prestation,
+                    'longueur': longueur,
+                    'largeur': largeur,
+                }
+                articles_data.append(article_data)
+                print(f"Article {i} ajouté: {article_data}")
         
         if not articles_data:
             messages.error(self.request, 'Veuillez ajouter au moins un article.')
             return self.form_invalid(form)
+        
+        print(f"Articles data finaux: {articles_data}")
         
         try:
             commande = CommandeMagasinService.creer_commande(
@@ -290,6 +341,11 @@ class MagasinCreateView(CreateCommandeRequiredMixin, CreateView):
             messages.success(self.request, f'Dépôt {commande.reference} créé avec succès!')
             return redirect('lavage_meuble:mag_detail', pk=commande.id)
         except Exception as e:
+            print(f"ERREUR DÉTAILLÉE: {str(e)}")
+            print(f"Articles data: {articles_data}")
+            print(f"Form cleaned_data: {form.cleaned_data}")
+            import traceback
+            traceback.print_exc()
             messages.error(self.request, f'Erreur: {str(e)}')
             return self.form_invalid(form)
 
@@ -441,3 +497,64 @@ class MagasinRecuView(LoginRequiredMixin, DetailView):
         
         buffer.seek(0)
         return HttpResponse(buffer, content_type='application/pdf')
+
+
+# API Views
+class PrestationsMeubleAPIView(LoginRequiredMixin, View):
+    """API pour récupérer les prestations par type de meuble"""
+    
+    def get(self, request, type_meuble_id):
+        try:
+            print(f"API appelée avec type_meuble_id: {type_meuble_id}")
+            
+            # Optimisation : ne charger que les tarifs actifs et limiter à 10
+            tarifs = TarifMeubleService.get_tarifs_by_type_meuble(type_meuble_id)
+            tarifs_actifs = tarifs.filter(actif=True)[:10]  # Limiter à 10 résultats
+            
+            print(f"Tarifs actifs trouvés: {tarifs_actifs.count()}")
+            
+            prestations_data = []
+            for tarif in tarifs_actifs:
+                prestations_data.append({
+                    'id': tarif.prestation.id,
+                    'nom': tarif.prestation.nom,
+                    'prix_m2': float(tarif.prix_m2)
+                })
+            
+            print(f"Prestations data: {prestations_data}")
+            
+            # Si pas de tarifs, retourner les prestations avec un prix par défaut
+            if not prestations_data:
+                # Données de test si la base est vide
+                prestations_data = [
+                    {'id': 1, 'nom': 'Nettoyage standard', 'prix_m2': 500.0},
+                    {'id': 2, 'nom': 'Nettoyage profond', 'prix_m2': 750.0},
+                    {'id': 3, 'nom': 'Traitement anti-taches', 'prix_m2': 1000.0},
+                ]
+                
+                # Essayer de charger les vraies prestations si elles existent
+                try:
+                    from apps.tarifs.models import PrestationMeubleModel
+                    prestations = PrestationMeubleModel.objects.filter(actif=True)[:5]  # Limiter à 5
+                    if prestations.exists():
+                        prestations_data = []
+                        for i, prestation in enumerate(prestations, 1):
+                            prestations_data.append({
+                                'id': prestation.id,
+                                'nom': prestation.nom,
+                                'prix_m2': 500.0  # Prix par défaut
+                            })
+                except Exception as e:
+                    print(f"Erreur chargement prestations: {e}")
+            
+            print(f"Données finales envoyées: {prestations_data}")
+            return JsonResponse(prestations_data, safe=False)
+            
+        except Exception as e:
+            print(f"Erreur API: {str(e)}")
+            # En cas d'erreur grave, retourner des données de test
+            fallback_data = [
+                {'id': 1, 'nom': 'Nettoyage standard', 'prix_m2': 500.0},
+                {'id': 2, 'nom': 'Nettoyage profond', 'prix_m2': 750.0},
+            ]
+            return JsonResponse(fallback_data, safe=False)

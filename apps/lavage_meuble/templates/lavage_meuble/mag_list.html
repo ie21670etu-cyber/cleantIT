@@ -1,0 +1,241 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Dépôts Magasin - CleanManager{% endblock %}
+
+{% block page_title %}
+Dépôts Magasin
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-store me-2"></i>
+                        Dépôts Magasin
+                    </h5>
+                    <a href="{% url 'lavage_meuble:mag_create' %}" class="btn btn-light btn-sm">
+                        <i class="fas fa-plus me-2"></i>
+                        Nouveau Dépôt
+                    </a>
+                </div>
+                <div class="card-body">
+                    <!-- Alertes -->
+                    {% if alertes %}
+                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Alertes de retrait :</strong> 
+                        {{ alertes|length }} dépôt(s) prêt(s) non récupéré(s)
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endif %}
+
+                    <!-- Filtres -->
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <select name="statut" class="form-select" id="statut-filter">
+                                <option value="">Tous les statuts</option>
+                                {% for statut, label in statuts %}
+                                <option value="{{ statut }}" {% if request.GET.statut == statut %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" placeholder="Rechercher..." id="search-input">
+                        </div>
+                        <div class="col-md-4">
+                            <button type="button" class="btn btn-outline-primary" onclick="applyFilters()">
+                                <i class="fas fa-filter me-2"></i>
+                                Appliquer
+                            </button>
+                            <a href="{% url 'lavage_meuble:mag_list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-redo me-2"></i>
+                                Réinitialiser
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Tableau des dépôts -->
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Référence</th>
+                                    <th>Client</th>
+                                    <th>Date Dépôt</th>
+                                    <th>Date Retrait</th>
+                                    <th>Montant Total</th>
+                                    <th>Avance</th>
+                                    <th>Reste</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for commande in commandes %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ commande.reference }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ commande.created_at|date:"d/m/Y H:i" }}</small>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <strong>{{ commande.client.nom }}</strong>
+                                            <br>
+                                            <small class="text-muted">{{ commande.client.telephone }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">
+                                            {{ commande.date_depot|date:"d/m/Y" }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if commande.date_prevue < today %}
+                                        <span class="badge bg-danger">
+                                            {{ commande.date_prevue|date:"d/m/Y" }}
+                                        </span>
+                                        {% elif commande.date_prevue == today %}
+                                        <span class="badge bg-warning">
+                                            {{ commande.date_prevue|date:"d/m/Y" }}
+                                        </span>
+                                        {% else %}
+                                        <span class="badge bg-success">
+                                            {{ commande.date_prevue|date:"d/m/Y" }}
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <strong>{{ commande.montant_total|floatformat:0 }} MRU</strong>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ commande.avance|floatformat:0 }} MRU</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if commande.reste_a_payer > 0 %}bg-warning{% else %}bg-success{% endif %}">
+                                            {{ commande.reste_a_payer|floatformat:0 }} MRU
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if commande.statut == 'recupere' %}bg-success{% elif commande.statut == 'pret' %}bg-warning{% elif commande.statut == 'nettoyage' %}bg-info{% else %}bg-secondary{% endif %}">
+                                            {{ commande.get_statut_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{% url 'lavage_meuble:mag_detail' commande.pk %}" class="btn btn-sm btn-outline-primary" title="Voir">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{% url 'lavage_meuble:mag_ticket' commande.pk %}" class="btn btn-sm btn-outline-info" title="Ticket">
+                                                <i class="fas fa-ticket-alt"></i>
+                                            </a>
+                                            {% if commande.statut != 'recupere' %}
+                                            <a href="{% url 'lavage_meuble:mag_statut' commande.pk %}" class="btn btn-sm btn-outline-warning" title="Changer statut">
+                                                <i class="fas fa-exchange-alt"></i>
+                                            </a>
+                                            {% endif %}
+                                            {% if commande.statut == 'pret' %}
+                                            <a href="{% url 'lavage_meuble:mag_solde' commande.pk %}" class="btn btn-sm btn-outline-success" title="Encaisser solde">
+                                                <i class="fas fa-money-bill-wave"></i>
+                                            </a>
+                                            {% endif %}
+                                            {% if commande.statut == 'recupere' %}
+                                            <a href="{% url 'lavage_meuble:mag_recu' commande.pk %}" class="btn btn-sm btn-outline-dark" title="Reçu">
+                                                <i class="fas fa-receipt"></i>
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="9" class="text-center py-4">
+                                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted">Aucun dépôt trouvé</p>
+                                        <a href="{% url 'lavage_meuble:mag_create' %}" class="btn btn-primary">
+                                            <i class="fas fa-plus me-2"></i>
+                                            Créer un dépôt
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if is_paginated %}
+                    <nav aria-label="Pagination des dépôts">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1">&laquo; Première</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Précédente</a>
+                            </li>
+                            {% endif %}
+                            
+                            <li class="page-item active">
+                                <span class="page-link">Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>
+                            </li>
+                            
+                            {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Suivante</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Dernière &raquo;</a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Appliquer les filtres automatiquement quand on change le statut
+    document.getElementById('statut-filter').addEventListener('change', applyFilters);
+    
+    // Recherche en temps réel
+    let searchTimeout;
+    document.getElementById('search-input').addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(applyFilters, 500);
+    });
+    
+    // Date du jour pour les comparaisons
+    window.today = new Date().toISOString().split('T')[0];
+});
+
+function applyFilters() {
+    const statut = document.getElementById('statut-filter').value;
+    const search = document.getElementById('search-input').value;
+    
+    let url = new URL(window.location);
+    
+    if (statut) {
+        url.searchParams.set('statut', statut);
+    } else {
+        url.searchParams.delete('statut');
+    }
+    
+    if (search) {
+        url.searchParams.set('search', search);
+    } else {
+        url.searchParams.delete('search');
+    }
+    
+    window.location = url;
+}
+</script>
+{% endblock %}

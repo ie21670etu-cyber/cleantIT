@@ -3,6 +3,7 @@ from .repositories import CommandeAutoRepository
 from apps.clients.services import ClientService
 from apps.caisse.repositories import TransactionRepository
 from apps.core.services import JournalActionService
+from apps.tarifs.models import PrestationAutoModel
 
 
 class CommandeAutoService:
@@ -17,12 +18,17 @@ class CommandeAutoService:
             defaults={'nom': data.get('nom', '')}
         )
         
+        # Récupérer la prestation
+        try:
+            prestation = PrestationAutoModel.objects.get(id=data['prestation'])
+        except PrestationAutoModel.DoesNotExist:
+            raise ValueError('Prestation invalide')
+        
         # Créer la commande
         commande_data = {
             'client': client,
-            'prestation': data['prestation'],
+            'prestation': prestation,
             'vehicule': data['vehicule'],
-            'plaque': data.get('plaque', ''),  # Champ optionnel
             'date_heure': data.get('date_heure', date.today()),
             'mode_paiement': data.get('mode_paiement', 'especes'),
             'notes': data.get('notes', ''),
@@ -113,8 +119,7 @@ class CommandeAutoService:
                 'prix_unitaire': commande.prestation.prix
             },
             'vehicule': {
-                'marque': commande.vehicule,
-                'plaque': commande.plaque
+                'marque': commande.vehicule
             },
             'paiement': {
                 'mode': commande.get_mode_paiement_display(),

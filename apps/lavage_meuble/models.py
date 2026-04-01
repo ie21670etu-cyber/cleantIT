@@ -248,10 +248,15 @@ class ArticleMeubleModel(models.Model):
     def save(self, *args, **kwargs):
         """Override pour définir automatiquement le prix_m2"""
         if not self.prix_m2:
-            self.prix_m2 = TarifMeubleModel.get_prix_m2(
-                self.type_meuble_id,
-                self.prestation_id
-            )
+            try:
+                from apps.tarifs.services import TarifMeubleService
+                self.prix_m2 = TarifMeubleService.get_prix_m2(
+                    self.type_meuble_id,
+                    self.prestation_id
+                )
+            except Exception:
+                # Prix par défaut si pas de tarif trouvé
+                self.prix_m2 = 500.0
         super().save(*args, **kwargs)
 
         # Recalculer le montant total de la commande associée

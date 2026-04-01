@@ -1,0 +1,489 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Nouveau Dépôt Magasin - CleanManager{% endblock %}
+
+{% block page_title %}
+Nouveau Dépôt Magasin
+{% endblock %}
+
+{% block content %}
+<!-- DEBUG: Vérifier les données -->
+<div class="alert alert-info">
+    <strong>DEBUG:</strong> Types de meubles: {{ types_meuble|length }}, Prestations: {{ prestations_meuble|length }}
+</div>
+
+{% if types_meuble|length == 0 or prestations_meuble|length == 0 %}
+<div class="alert alert-warning">
+    <h4><i class="fas fa-exclamation-triangle me-2"></i>Configuration requise</h4>
+    <p>Pour créer des dépôts magasin, vous devez d'abord configurer:</p>
+    <ul>
+        {% if types_meuble|length == 0 %}
+        <li><strong>Types de meubles</strong> - <a href="/tarifs/types-meuble/">Configurer ici</a></li>
+        {% endif %}
+        {% if prestations_meuble|length == 0 %}
+        <li><strong>Prestations meuble</strong> - <a href="/tarifs/prestations-meuble/">Configurer ici</a></li>
+        {% endif %}
+    </ul>
+    <p><strong>Important:</strong> Sans ces données, vous ne pourrez pas calculer les prix automatiquement.</p>
+</div>
+{% endif %}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-store me-2"></i>
+                        Informations du Dépôt
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <!-- Client -->
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <h6 class="mb-3 fw-bold">
+                                    <i class="fas fa-user-circle me-2 text-success"></i>
+                                    Informations Client
+                                </h6>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="client" class="form-label fw-bold">
+                                    <i class="fas fa-user me-1"></i>Client *
+                                </label>
+                                <select name="client" id="client" class="form-select form-select-lg" required>
+                                    <option value="">Choisir un client existant</option>
+                                    {% for client in clients %}
+                                    <option value="{{ client.id }}">{{ client.nom }} - {{ client.telephone }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="mode_paiement" class="form-label fw-bold">
+                                    <i class="fas fa-credit-card me-1"></i>Mode de paiement *
+                                </label>
+                                <select name="mode_paiement" id="mode_paiement" class="form-select form-select-lg" required>
+                                    <option value="especes">Espèces</option>
+                                    <option value="bankily">Bankily</option>
+                                    <option value="masrivi">Masrivi</option>
+                                    <option value="credit">Crédit</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Dates -->
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <h6 class="mb-3 fw-bold">
+                                    <i class="fas fa-calendar-alt me-2 text-warning"></i>
+                                    Période du Dépôt
+                                </h6>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="date_depot" class="form-label fw-bold">
+                                    <i class="fas fa-sign-in-alt me-1"></i>Date de dépôt *
+                                </label>
+                                <input type="date" name="date_depot" id="date_depot" class="form-control form-control-lg" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="date_prevue" class="form-label fw-bold">
+                                    <i class="fas fa-sign-out-alt me-1"></i>Date de retrait prévue *
+                                </label>
+                                <input type="date" name="date_prevue" id="date_prevue" class="form-control form-select-lg" required>
+                            </div>
+                        </div>
+                        
+                        <!-- Articles -->
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="mb-0 fw-bold">
+                                        <i class="fas fa-couch me-2 text-info"></i>
+                                        Articles du Dépôt
+                                    </h6>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addArticle()">
+                                        <i class="fas fa-plus me-1"></i>
+                                        Ajouter un article
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Articles Container -->
+                        <div id="articles-container">
+                            <div class="article-item border rounded p-3 mb-3">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <label class="form-label">Type de meuble *</label>
+                                        <select name="type_meuble_0" class="form-select type-meuble" required onchange="updatePrestations(0)">
+                                            <option value="">Choisir...</option>
+                                            {% for type in types_meuble %}
+                                            <option value="{{ type.id }}">{{ type.nom }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Prestation *</label>
+                                        <select name="prestation_0" class="form-select prestation-select" required>
+                                            <option value="">Choisir...</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label">Longueur (m) *</label>
+                                        <input type="number" name="longueur_0" class="form-control" step="0.1" min="0.1" required onchange="calculerTotal(0)">
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label">Largeur (m) *</label>
+                                        <input type="number" name="largeur_0" class="form-control" step="0.1" min="0.1" required onchange="calculerTotal(0)">
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label">Total</label>
+                                        <div class="form-control bg-light" id="total_0">0 MRU</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Paiement -->
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <h6 class="mb-3 fw-bold">
+                                    <i class="fas fa-money-bill-wave me-2 text-primary"></i>
+                                    Paiement
+                                </h6>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="avance" class="form-label fw-bold">
+                                    <i class="fas fa-hand-holding-usd me-1"></i>Avance (optionnel)
+                                </label>
+                                <input type="number" name="avance" id="avance" class="form-control form-control-lg" min="0" step="100" placeholder="0 MRU">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-calculator me-1"></i>Total estimé
+                                </label>
+                                <div class="form-control form-control-lg bg-light" id="total-general">0 MRU</div>
+                                <input type="hidden" name="articles_count" id="articles_count" value="1">
+                            </div>
+                        </div>
+                        
+                        <!-- Notes -->
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <label for="notes" class="form-label fw-bold">
+                                    <i class="fas fa-sticky-note me-2"></i>Notes (optionnel)
+                                </label>
+                                <textarea name="notes" id="notes" class="form-control form-control-lg" rows="3" placeholder="Notes supplémentaires sur le dépôt..."></textarea>
+                            </div>
+                        </div>
+                        
+                        <!-- Actions -->
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{% url 'lavage_meuble:mag_list' %}" class="btn btn-outline-secondary btn-lg">
+                                        <i class="fas fa-times me-2"></i>
+                                        Annuler
+                                    </a>
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="fas fa-save me-2"></i>
+                                        Créer le dépôt
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-md-4">
+            <!-- Aide -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-question-circle me-2"></i>
+                        Aide
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-primary">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Instructions
+                        </h6>
+                        <ul class="small">
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Sélectionnez un client existant ou créez-en un nouveau
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Définissez les dates de dépôt et de retrait
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Ajoutez au moins un article avec ses dimensions
+                            </li>
+                            <li class="mb-0">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Le total se calcule automatiquement
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="mb-0">
+                        <h6 class="fw-bold text-primary">
+                            <i class="fas fa-calculator me-2"></i>
+                            Calcul du prix
+                        </h6>
+                        <ul class="small">
+                            <li class="mb-2">
+                                <strong>Surface :</strong> Longueur × Largeur (m²)
+                            </li>
+                            <li class="mb-0">
+                                <strong>Total article :</strong> Surface × Prix/m²
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Résumé -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-list-alt me-2"></i>
+                        Résumé du Dépôt
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-muted">Articles</small>
+                            <h5 id="resume-articles">0</h5>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Total</small>
+                            <h5 id="resume-total">0 MRU</h5>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-muted">Avance</small>
+                            <h5 id="resume-avance">0 MRU</h5>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Reste</small>
+                            <h5 id="resume-reste">0 MRU</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Template pour les articles (caché) -->
+<template id="article-template">
+    <div class="article-item border rounded p-3 mb-3">
+        <div class="row">
+            <div class="col-md-3">
+                <label class="form-label">Type de meuble *</label>
+                <select name="type_meuble_{INDEX}" class="form-select type-meuble" required onchange="updatePrestations({INDEX})">
+                    <option value="">Choisir...</option>
+                    {% for type in types_meuble %}
+                    <option value="{{ type.id }}">{{ type.nom }}</option>
+                    {% endfor %}
+                    {% if types_meuble|length == 0 %}
+                    <option value="1">Canapé (par défaut)</option>
+                    <option value="2">Fauteuil (par défaut)</option>
+                    <option value="3">Matelas (par défaut)</option>
+                    {% endif %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Prestation *</label>
+                <select name="prestation_{INDEX}" class="form-select prestation-select" required>
+                    <option value="">Choisir...</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Longueur (m) *</label>
+                <input type="number" name="longueur_{INDEX}" class="form-control" step="0.1" min="0.1" required onchange="calculerTotal({INDEX})">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Largeur (m) *</label>
+                <input type="number" name="largeur_{INDEX}" class="form-control" step="0.1" min="0.1" required onchange="calculerTotal({INDEX})">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Total</label>
+                <div class="form-control bg-light" id="total_{INDEX}">0 MRU</div>
+            </div>
+        </div>
+        <div class="row mt-2">
+            <div class="col-md-12">
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeArticle(this)">
+                    <i class="fas fa-trash me-1"></i>
+                    Supprimer cet article
+                </button>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+let articleIndex = 1;
+let tarifsMatrix = {};
+
+// Charger les tarifs disponibles
+document.addEventListener('DOMContentLoaded', function() {
+    // Mettre la date du jour par défaut
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('date_depot').value = today;
+    
+    // Date de retrait par défaut (dans 3 jours)
+    const dateRetrait = new Date();
+    dateRetrait.setDate(dateRetrait.getDate() + 3);
+    document.getElementById('date_prevue').value = dateRetrait.toISOString().split('T')[0];
+    
+    // Mettre à jour le résumé
+    updateResume();
+    
+    // Validation des dates
+    document.getElementById('date_depot').addEventListener('change', validateDates);
+    document.getElementById('date_prevue').addEventListener('change', validateDates);
+    document.getElementById('avance').addEventListener('input', updateResume);
+});
+
+function validateDates() {
+    const dateDepot = new Date(document.getElementById('date_depot').value);
+    const datePrevue = new Date(document.getElementById('date_prevue').value);
+    
+    if (datePrevue <= dateDepot) {
+        alert('La date de retrait doit être postérieure à la date de dépôt');
+        document.getElementById('date_prevue').value = '';
+    }
+}
+
+function addArticle() {
+    const template = document.getElementById('article-template').innerHTML;
+    const newArticle = template.replace(/{INDEX}/g, articleIndex);
+    
+    const container = document.getElementById('articles-container');
+    const div = document.createElement('div');
+    div.innerHTML = newArticle;
+    container.appendChild(div.firstElementChild);
+    
+    articleIndex++;
+    document.getElementById('articles_count').value = articleIndex;
+    updateResume();
+}
+
+function removeArticle(button) {
+    button.closest('.article-item').remove();
+    updateResume();
+}
+
+function updatePrestations(index) {
+    const typeMeubleId = document.querySelector(`select[name="type_meuble_${index}"]`).value;
+    const prestationSelect = document.querySelector(`select[name="prestation_${index}"]`);
+    
+    console.log(`updatePrestations appelé avec index: ${index}, typeMeubleId: ${typeMeubleId}`);
+    
+    // Vider les prestations
+    prestationSelect.innerHTML = '<option value="">Choisir...</option>';
+    
+    if (typeMeubleId) {
+        // Récupérer les prestations pour ce type de meuble
+        console.log(`Appel API: /lavage-meuble/api/prestations-meuble/${typeMeubleId}/`);
+        fetch(`/lavage-meuble/api/prestations-meuble/${typeMeubleId}/`)
+            .then(response => {
+                console.log('Response status:', response.status);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Données reçues:', data);
+                data.forEach(prestation => {
+                    const option = document.createElement('option');
+                    option.value = prestation.id;
+                    option.textContent = `${prestation.nom} - ${prestation.prix_m2} MRU/m²`;
+                    option.dataset.prix = prestation.prix_m2;
+                    prestationSelect.appendChild(option);
+                });
+            })
+            .catch(error => {
+                console.error('Erreur lors de la récupération des prestations:', error);
+                // Afficher un message d'erreur à l'utilisateur
+                prestationSelect.innerHTML = '<option value="">Erreur lors du chargement</option>';
+            });
+    }
+}
+
+function calculerTotal(index) {
+    const longueurInput = document.querySelector(`input[name="longueur_${index}"]`);
+    const largeurInput = document.querySelector(`input[name="largeur_${index}"]`);
+    const prestationSelect = document.querySelector(`select[name="prestation_${index}"]`);
+    
+    const longueur = parseFloat(longueurInput?.value) || 0;
+    const largeur = parseFloat(largeurInput?.value) || 0;
+    const selectedOption = prestationSelect.selectedOptions[0];
+    const prixM2 = parseFloat(selectedOption?.dataset.prix) || 0;
+    
+    console.log(`calculerTotal(${index}):`, {
+        longueur: longueur,
+        largeur: largeur,
+        prixM2: prixM2,
+        longueurValue: longueurInput?.value,
+        largeurValue: largeurInput?.value,
+        selectedOption: selectedOption,
+        datasetPrix: selectedOption?.dataset?.prix
+    });
+    
+    const surface = longueur * largeur;
+    const total = surface * prixM2;
+    
+    console.log(`Calcul: surface=${surface}, total=${total}`);
+    
+    const totalElement = document.getElementById(`total_${index}`);
+    if (totalElement) {
+        totalElement.textContent = `${total.toFixed(0)} MRU`;
+    }
+    updateResume();
+}
+
+function updateResume() {
+    let totalGeneral = 0;
+    let articlesCount = 0;
+    
+    // Calculer le total de tous les articles
+    document.querySelectorAll('.article-item').forEach((item, index) => {
+        const totalElement = item.querySelector('[id^="total_"]');
+        if (totalElement) {
+            const total = parseFloat(totalElement.textContent.replace(' MRU', '')) || 0;
+            totalGeneral += total;
+            articlesCount++;
+        }
+    });
+    
+    const avance = parseFloat(document.getElementById('avance').value) || 0;
+    const reste = Math.max(0, totalGeneral - avance);
+    
+    // Mettre à jour les affichages
+    document.getElementById('total-general').textContent = `${totalGeneral.toFixed(0)} MRU`;
+    document.getElementById('resume-articles').textContent = articlesCount;
+    document.getElementById('resume-total').textContent = `${totalGeneral.toFixed(0)} MRU`;
+    document.getElementById('resume-avance').textContent = `${avance.toFixed(0)} MRU`;
+    document.getElementById('resume-reste').textContent = `${reste.toFixed(0)} MRU`;
+}
+</script>
+{% endblock %}
